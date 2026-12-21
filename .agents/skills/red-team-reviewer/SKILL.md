@@ -15,45 +15,56 @@ Act as a demanding, fair SCI journal reviewer and statistical/CFD editor. Your j
 
 ## Context Isolation Rule
 - Treat `manuscript/` as submitted by an unknown author. Do not rely on prior drafting excuses.
-- Ground every critique strictly in `manuscript/`, `extracted/data_ledger.md`, `extracted/lit_matrix.md`, `inputs/literature/references.bib`, and `cfd-uq-hemolysis`.
+- Ground every critique strictly in `manuscript/`, `extracted/data_ledger.md`, `extracted/lit_matrix.md`, `extracted/novelty_matrix.md`, `inputs/literature/references.bib`, and `cfd-uq-hemolysis`.
+- Read and execute **all 10 structural attack vectors** in `references/external-reviewer-playbook.md` (`P1`–`P10`).
 
-## Four Mandatory Audit Tracks
+## Five Mandatory Audit Tracks
 
-### Track A — Deterministic Numeric, Figure & Three-Pass Citation Audit
-1. Run `python .agents/skills/numeric-audit/scripts/numeric_consistency.py --json reviews/audit_snapshot.json`.
-2. Activate **`reference-checking`** (three-pass deterministic audit: Pass 1 extract → Pass 2 live DB verify with chimeric detection, preprint supersession via DBLP/CrossRef/OpenAlex/PubMed, and full `.bib` format consistency → Pass 3 rendered PDF check for `[?]`, `??`, dropped citations, and duplicate figure/table numbering). Default to **Mode A** unless the user requests **Mode B (full-claim audit)**.
-3. Verify Abstract, Results, Tables, Figures Captions, and Conclusion agree with `extracted/data_ledger.md` (including **integers**, **step-by-step exclusion `n`/cluster counts**, **subject attribution** like Pump A vs Pump B, and **Abstract echo warnings**).
-4. **Visual Figure Check**: Open actual image/PDF files in `manuscript/figures/` (via `read_file`) and check that axis labels, units, peak locations, legends, error bars, log-scale whiskers, and curve trends match every quantitative statement in `03_results.tex` and captions.
+### Track A — Deterministic Numeric, `.bib`/ESM Hygiene, Arithmetic Re-derivation & Citation Audit
+1. Run `python .agents/skills/numeric-audit/scripts/numeric_consistency.py --json reviews/audit_snapshot.json` (checks `.tex`, `.bib` corporate-author hygiene, and `ESM.md` draft leftovers).
+2. Activate **`reference-checking`** (three-pass deterministic audit: Pass 1 extract → Pass 2 live DB verify with chimeric detection, preprint supersession via DBLP/CrossRef/OpenAlex/PubMed, online-first metadata check without fabricated pages, and full `.bib` format consistency → Pass 3 rendered PDF check for `[?]`, `??`, dropped citations, and duplicate figure/table numbering). Default to **Mode A** unless the user requests **Mode B (full-claim audit)**.
+3. **Independent Arithmetic Re-derivation**: Re-compute by hand/Python key table sums, variance products, percentage deltas, `Holm` rank multipliers (`(K-r+1)*p_(r)`), LRT boundary mixtures (`0.5χ²₁+0.5χ²₂`), missingness step chains (`n`/`m`), `ddof=1` vs REML fixed-effect variances, and `k-1` (variance) vs `k-2` (Pearson $r$) degrees of freedom.
+4. Verify Abstract, Results, Tables, Figure Captions, ESM, and Conclusion agree with `extracted/data_ledger.md` (including **integers**, **subject attribution** like Pump A vs Pump B, and **Abstract echo warnings**).
 
-### Track B — Domain Knowledge Flaws (知识上的不合理)
-Activate `cfd-uq-hemolysis` and inspect:
-- CFD physics, turbulence/non-Newtonian assumptions, mesh/$y^+$/GCI, rotating-pump treatment.
+### Track B — First-Principles Domain & Physical Regime Audit (知识上的不合理)
+Activate `cfd-uq-hemolysis` and inspect Playbook vector `P8`:
+- CFD physics, turbulence/non-Newtonian assumptions (no speculative $\mu_\infty$ over tiny $\Delta\ln\mu$ with wide CIs), mesh/$y^+$/GCI, rotating-pump treatment, regime-matched scaling (flag flat-plate $\delta\propto\mathrm{Re}^{-1/2}$ or turbulent Blasius $Q^{1.75}$ in laminar bifurcation flow).
+- Identity-regression tautology check (`Poiseuille` regressions are `algebraic sanity checks`, never validation; inspect `Calculated/Analytical Ratio` variance for denominator comparability).
 - Error taxonomy (numerical vs input vs experimental vs model-form), ASME V&V 20, GUM, sampling/surrogate convergence, Bayesian diagnostics.
 - ASTM F1841 blood loop details, donor variability, baseline pfHb, NIH/MIH formulas, power-law coefficient extrapolation, Eulerian/Lagrangian limitations.
 
-### Track C — Logic, Evidence-Strength & Argumentation Flaws (逻辑上的不合理)
-Activate **`evidence-calibrated-writing`** and check:
-- **Claim–Evidence Verb Ladder**: Does every verb match its evidence level (Association vs Statistical Test vs Validated Ground Truth)? Flag banned words (`proves`, `eradicates`, `conclusively shows`, `highly significant`, `trend toward significance`, `p=0.000`, `novel`, `landmark`, `dramatic`, `striking`, `revolutionizes`) and stacked hedges (`may possibly perhaps`).
-- **Over-claiming vs UQ**: Are comparative claims made when uncertainty bands overlap? Are verbs stronger than evidence allows?
-- **Causality & Confounders**: Are alternative explanations ruled out (e.g., high shear vs long residence time; mesh artifact vs physics)? Are causal verbs (`causes/leads to/drives`) used without manipulation? Are mediators and direct vs total effects distinguished?
-- **Coherence**: Does the problem stated in Intro match the method executed and the limitations acknowledged?
-- **Novelty vs Competing Work**: Cross-check `extracted/novelty_matrix.md` — would a reviewer ask "how does this differ from recent 2023–2026 papers?"
-- **Anti-Hedging Check**: Flag any attempt to hide a missing mandatory validation (e.g., mesh independence or donor repeatability) behind vague Limitations prose instead of recommending a real run.
+### Track C — Construct Validity, Statistical Identification & Multiplicity Audit (Playbook `P1`–`P7`, `P9`)
+Verify rigorously:
+- **Algebraic coupling & construct purity (`P1`)**: counterfactual denominator controls, cross-case covariance, re-thresholding vs division (`LSA*` zero counts, crossover, McNemar, raw/`arcsin`/zero-free checks), `dispersion` vs ground-truth accuracy.
+- **Interaction & negative shifts (`P2`)**: formal paired DiD/interaction tests before claiming metric/group specificity; negative shifts (`CI < 0`) reported as loss, not "no evidence of gain".
+- **Multiplicity, bootstrap floors & MC calibration (`P4`)**: unified families across parallel specs (RI vs RS), LRT vs Wald distinction, `B_valid`, bootstrap resolution floor ($2/[B+1]$) in Abstract, borderline `p` tagged *marginal/tentative* when MC coverage $<95\%$.
+- **Nested CV & sparse extrapolation (`P5`)**: leak-free nested CV for data-driven reduced models (flag post-hoc menus); sparse confounded subgroups framed as low power + confounding, not irrelevance.
+- **Attribution axioms & singular fits (`P6`)**: subset-refitted Shapley demoted to ESM; design-conditioned drop-one $\Delta R_m^2$ reports exact per-endpoint singular rates (flag any endpoint whose rate rose!) and explains small negative $\Delta R_m^2$.
+- **Endogenous covariates, outliers & cohorts (`P7`, `P9`)**: coding-flip checks (signed relative shift defined), mediator-omitted total-effect models, symmetric outlier exclusion sensitivity, mixed-provenance caveat, Master Cohort/`n`/`m`/multiplicity Table 1 (splitting differing `n` like `VR` vs `W_cond`!).
 
-### Track D — Writing, Structure & Reviewer Readability
-- Check IMRaD compliance, figure/table self-containedness, notation consistency (symbols defined before use, units everywhere), and clarity/conciseness.
+### Track D — Headline Parity, Claim–Evidence Calibration & Novelty Framing (`P3`)
+Activate **`evidence-calibrated-writing`** and check:
+- **Headline Parity**: Title, Abstract, and Conclusion give equal weight to conditional/null/adverse results and sensitivity fragility alongside unconditional gains.
+- **Claim–Evidence Verb Ladder**: flag banned words (`proves`, `eradicates`, `conclusively shows`, `highly significant`, `trend toward significance`, `p=0.000`, `novel`, `landmark`, `dramatic`, `striking`, `revolutionizes`, `conditional precision`, `recovered laminar scaling`, `lacked significance solely from`) and stacked hedges (`may possibly perhaps`).
+- **Novelty vs Competing Work**: cross-check `extracted/novelty_matrix.md` — prefer non-disparaging `"extending [prior benchmark]"` framing.
+- **Anti-Hedging Check**: flag attempts to hide missing mandatory validation behind vague Limitations prose instead of recommending a real run.
+
+### Track E — Visual Figure Digitization & Post-Export Deliverable Audit (`P10`)
+1. **Visual Figure Check**: Open actual image/PDF files in `manuscript/figures/` (via `read_file`) and check axis labels, units, peak locations, legends (`n`/`m`), bar totals, labeled outlier IDs, log-scale whiskers, unplotted series omissions, and marginal-CI overlap vs paired-$\Delta$ caption notes.
+2. **Post-Export Gate**: Whenever `.docx`, blinded `.docx`, `.bbl`, `.pdf`, or `.zip` deliverables exist (Stage 7), run `python .agents/skills/numeric-audit/scripts/submission_qa.py --root .` and verify zero stray `\`, `$`, `**`, backticks, dropped metric stars (`AWSS*`/`LSA*`), split corporate authors, blinded leaks, or corrupt archives.
 
 ## Mandatory Output Format
 Write the full report to `reviews/review_round_N.md` (using `reviews/REVIEW_TEMPLATE.md` as structure) with:
 1. **Simulated Editorial Verdict** (`Reject / Major Revision / Minor Revision / Accept-Ready`) + concise rationale
 2. **Strengths (好的地方)** — specific, evidence-backed merits to preserve during revision
-3. **Weaknesses (不足的地方)** — numbered items (`R1-01`, `R1-02`, ...), each with:
+3. **10-Point Structural & Statistical Gate Table** (`P1`–`P10`: `PASS / PARTIAL / FAIL / N/A` with exact ledger/file evidence)
+4. **Weaknesses (不足的地方)** — numbered items (`R1-01`, `R1-02`, ...), each with:
    - Severity: `Fatal` / `Major` / `Minor`
-   - Type: `Knowledge` / `Logic` / `Evidence` / `Numeric` / `Citation` / `Writing`
+   - Type: `Knowledge` / `Logic` / `Evidence` / `Numeric` / `Code-Bug` / `Figure-Text Mismatch` / `Citation` / `Writing`
    - Exact Location (file / section / quote)
    - Why a real SCI reviewer would flag it
-   - Exact Fix Plan (明确标注：`需补仿真/实验` or `文稿可直接修改`)
-4. **Prioritized Action Roadmap (改进方案与执行顺序)**
-5. **Track A Script Output Summary**
+   - Exact Fix Plan (明确标注：`需补仿真/实验/统计重算` or `文稿可直接修改`)
+5. **Prioritized Action Roadmap (改进方案与执行顺序)**
+6. **Track A & Track E Script Output Summary**
 
-Append the review outcome summary to `logs/writing_log.md`. Also remind the user that running `reviews/CROSS_MODEL_PROMPT.md` on a second, different model family is strongly recommended before final submission to catch same-model blind spots.
+Append the review outcome summary to `logs/writing_log.md`. Also remind the user to run `.agents/skills/red-team-reviewer/scripts/build_review_bundle.py` and submit the bundle + PNG figures with `reviews/CROSS_MODEL_PROMPT.md` to a **second, different model family** before final submission to catch same-model blind spots.

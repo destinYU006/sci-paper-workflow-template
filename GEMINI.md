@@ -13,23 +13,28 @@ You are operating inside a self-contained, reusable English SCI paper project. F
 
 ## 3. Write–Review Context Separation
 - Do NOT self-approve a draft inside the same reasoning flow that wrote it.
-- During auditing (Phase 4), activate `red-team-reviewer` in a **fresh conversation or an isolated subagent** that only reads `manuscript/` (including actual figure images), `extracted/data_ledger.md`, `extracted/lit_matrix.md`, `extracted/novelty_matrix.md`, `inputs/literature/references.bib`, and the audit skills.
-- Also flag the user to run `reviews/CROSS_MODEL_PROMPT.md` on a second model family before submission to reduce same-model blind spots.
+- During auditing (Phase 4), activate `red-team-reviewer` in a **fresh conversation or an isolated subagent** that only reads `manuscript/` (including actual figure images), `extracted/data_ledger.md`, `extracted/lit_matrix.md`, `extracted/novelty_matrix.md`, `inputs/literature/references.bib`, and the audit skills. Follow `.agents/skills/red-team-reviewer/references/external-reviewer-playbook.md` (10 structural attack vectors) and independently re-derive table sums/products, `Holm` ranks, LRT mixtures, and figure ratios.
+- Before submission, build a complete code+CSV+manuscript bundle via `.agents/skills/red-team-reviewer/scripts/build_review_bundle.py` and run `reviews/CROSS_MODEL_PROMPT.md` on a **second model family** (attaching PNG/PDF figures) to reduce same-model blind spots.
 - Every review report saved in `reviews/review_round_N.md` must include:
   1. **Strengths (好的地方)** with concrete evidence
-  2. **Weaknesses (不足的地方)** grouped by `Fatal / Major / Minor` and tagged `Knowledge / Logic / Evidence / Numeric / Citation / Writing`
-  3. **Actionable Fix Plan (改进方案)** distinguishing what requires real CFD/lab runs vs manuscript edits
-  4. **Simulated Editorial Verdict** (`Reject / Major Revision / Minor Revision / Accept-Ready`)
+  2. **10-Point Structural & Statistical Gate Table** (`PASS / PARTIAL / FAIL / N/A`)
+  3. **Weaknesses (不足的地方)** grouped by `Fatal / Major / Minor` and tagged `Knowledge / Logic / Evidence / Numeric / Code-Bug / Figure-Text Mismatch / Citation / Writing`
+  4. **Actionable Fix Plan (改进方案)** distinguishing what requires real CFD/lab/statistical runs vs manuscript edits
+  5. **Simulated Editorial Verdict** (`Reject / Major Revision / Minor Revision / Accept-Ready`)
 
-## 4. Target Domain & Figures
+## 4. Target Domain, Construct Validity & Figures
 - Target format: English SCI journal manuscript (LaTeX in `manuscript/`).
-- Domain constraints live in `.agents/skills/cfd-uq-hemolysis/SKILL.md`.
+- Domain constraints live in `.agents/skills/cfd-uq-hemolysis/SKILL.md`:
+  - **Ratio/normalization & threshold validity**: quantify algebraic/shared-denominator coupling via counterfactual denominator controls and cross-case covariance checks; separate quotient normalization from re-thresholding/zero-inflation (`crossover`, `McNemar`, zero-free/non-logit checks); treat unvalidated concordance/variance shares as *dispersion*, not external validity or accuracy.
+  - **Interaction & headline parity**: never claim metric/group specificity from "significant vs non-significant" without a formal paired interaction / DiD test; never soften a statistically supported negative shift (`CI < 0`) to "no evidence of gain"; give **equal weight** to unconditional and conditional/null/sensitivity-fragile results in Title, Abstract, and Conclusion.
+  - **Multiplicity, nested CV & mediation**: enforce unified multiplicity families across parallel specs (e.g., RI and RS `Holm-42`), state bootstrap resolution floor (`p_boot < 2/(B+1)`) at first Abstract appearance and MC coverage caveats on marginal `p`, require **leak-free nested CV** whenever reduced models are chosen data-dependently, demote axiom-violating subset-refitted Shapley decompositions to ESM, and separate endogenous post-solution mediators/colliders (direct vs total effects).
 - Claim-evidence wording & statistical reporting rules live in `.agents/skills/evidence-calibrated-writing/SKILL.md` (when concise style conflicts with warranted evidence-matched hedging, scientific rigor ALWAYS wins).
 - Citation verification uses the deterministic three-pass workflow in `.agents/skills/reference-checking/SKILL.md` (extract → live DB verify → rendered PDF check).
 - Real quantitative plots (CFD contours, residuals, error bars, UQ distributions, hemolysis curves) must come from real solver/Python/MATLAB outputs in `manuscript/figures/` — never generate synthetic data plots with image generators.
 
-## 5. Regression Safety
-- After every substantive edit or humanization pass, run `.agents/skills/numeric-audit/scripts/numeric_consistency.py` and verify zero unintended mutations to numbers, equations, figures, or `\cite{...}` keys.
+## 5. Regression & Post-Export Submission Safety
+- After every substantive edit or humanization pass, run `.agents/skills/numeric-audit/scripts/numeric_consistency.py` (checking `.tex`, `.bib` hygiene, and `ESM.md` draft leftovers) and verify zero unintended mutations to numbers, equations, figures, or `\cite{...}` keys.
+- Whenever `.docx`, blinded `.docx`, `.bbl`, `.pdf`, or `.zip` deliverables are built (Stage 7), run `.agents/skills/numeric-audit/scripts/submission_qa.py` to catch post-export defects (stray `\`, raw `$`/`**`/backticks, dropped metric stars like `LSA*`, split corporate BibTeX authors, author leaks in blinded copies, corrupt PDFs/ZIPs, and word-count violations).
 - Remember: automated scripts cannot catch swapped subject labels (e.g., Pump A vs Pump B) or physical solver mistakes; always surface those explicitly for human review.
 - Respond to the user in Chinese when discussing workflow/review findings, while drafting `manuscript/` in publication-ready English.
 

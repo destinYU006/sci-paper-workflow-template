@@ -38,7 +38,8 @@ Follow these stages in order. Do not skip gates. Log every stage in `logs/writin
    - Claim-Evidence matrix binding every major claim to a ledger ID, figure/table, or citation key
    - IMRaD outline (`Abstract`, `Introduction`, `Methods & V&V/UQ`, `Results`, `Discussion`, `Conclusion`, explicit `Limitations`)
 2. Activate `cfd-uq-hemolysis` to verify whether equations, units, statistical tests, UQ propagation, and hemolysis metrics (e.g., ASTM F1841 NIH/MIH) are sound. Run Python scripts in `scripts/` to recompute derived statistics/UQ metrics whenever raw data is available — never rely on mental math.
-3. Update `extracted/data_ledger.md` with verified computed metrics and log decisions in `logs/writing_log.md`.
+3. **Pre-Drafting Methodological Stress-Test** (before writing prose!): verify (a) counterfactual denominator/threshold controls & cross-case covariance if using ratio or re-thresholded metrics, (b) formal paired interaction/DiD tests for any comparative claim, (c) unified multiplicity families across parallel specs (e.g., RI & RS) + Master Cohort/`n`/`m`/multiplicity Table (`Table 1`), (d) leak-free nested CV if comparing reduced models, (e) design-conditioned drop-one attribution instead of axiom-violating subset-refitted Shapley, and (f) direct vs total effects for endogenous post-solution mediators/colliders.
+4. Update `extracted/data_ledger.md` with verified computed metrics and log decisions in `logs/writing_log.md`.
 
 ## Stage 3 — Logged Section Drafting (Evidence-First Order)
 1. Draft `manuscript/sections/` in this order so narrative never outruns evidence (apply **`evidence-calibrated-writing`** — evidence-strength accuracy always overrides aggressive brevity):
@@ -76,10 +77,14 @@ Follow these stages in order. Do not skip gates. Log every stage in `logs/writin
 3. Review `git diff` (if Git is initialized) and verify LaTeX compilation (if `tectonic`/`pdflatex`/`latexmk` is installed).
 4. Append final summary and AI-disclosure reminder (for target SCI journal guidelines) to `logs/writing_log.md`.
 
+## Stage 6.5 — Full-Bundle Cross-Model Review (Recommended Before Submission)
+1. Run `python .agents/skills/red-team-reviewer/scripts/build_review_bundle.py --root .` to package the complete manuscript, ESM, ledger, `references.bib`, tidy/summary CSVs, Python scripts, and prior review logs into a single Markdown review bundle.
+2. Submit the bundle + key PNG/PDF figures together with `reviews/CROSS_MODEL_PROMPT.md` to a **different model family** to break same-model blind spots. Triage any new structural findings back through Stage 5.
+
 ## Stage 7 — Free Journal Selection, Guideline Verification & Submission Package (`journal-submission-pack`)
 1. Activate `journal-submission-pack`:
    - **7A**: Search online and recommend 5–8 suitable **free (no-APC: subscription / hybrid non-OA / diamond OA)** SCI/SCIE journals matched to the manuscript; save to `submission/journal_shortlist.md` (explicitly noting any hidden page/color charges). **HARD STOP and wait for the user to choose one.**
    - **7B**: Once chosen, verify that journal's **official** Author Guidelines, LaTeX/Word template, and AI-use policy online (mark unclear items `UNVERIFIED — confirm on portal`); record in `submission/journal_guidelines.md`.
    - **7C**: Back up `manuscript/` to `submission/backup_pre_format/`, then reformat `manuscript/` strictly to the journal spec (plus blinded copy if double-blind; `.docx` via `pandoc` if Word is required).
    - **7D**: Prepare all submission materials in `submission/package/` (`cover_letter.md`, `title_page.md`, `highlights.md`, `declarations.md`, `suggested_reviewers.md` placeholders only, `graphical_abstract_brief.md` if needed, `SUBMISSION_CHECKLIST.md`).
-   - **7E**: Re-run `python .agents/skills/numeric-audit/scripts/numeric_consistency.py`, verify zero unintended numeric/equation/citation loss vs `submission/backup_pre_format/`, check Abstract/Highlights word & character counts programmatically, attempt compilation if toolchain is available, and log completion in `logs/writing_log.md`.
+   - **7E**: Re-run `python .agents/skills/numeric-audit/scripts/numeric_consistency.py` AND run `python .agents/skills/numeric-audit/scripts/submission_qa.py --root .` (pass `--forbid-terms` if double-blind or supplying an anonymized backup!) to verify zero unintended numeric/equation/citation loss vs `submission/backup_pre_format/`, zero post-export `.docx`/`.bbl`/`.pdf`/`.zip` defects, valid Abstract/body/Highlights word & character counts, and log completion in `logs/writing_log.md`.

@@ -46,6 +46,7 @@ OVERCLAIM_VERBS = [
     r"\bcompletely eliminates?\b",
     r"\bcompletely removes?\b",
     r"\beliminates?\b",
+    r"\beliminated negative\b",
     r"\beradicates?\b",
     r"\bconclusively shows?\b",
     r"\bdefinitely\b",
@@ -55,8 +56,21 @@ OVERCLAIM_VERBS = [
     r"\btrend(?:s|ed|ing)? toward significance\b",
     r"\bp\s*=\s*0\.000\b",
     r"\bmay\s+(?:possibly|perhaps|potentially)\b",
+    r"\bconditional precision\b",
+    r"\brecovered laminar scaling\b",
+    r"\blacked significance solely from\b",
     r"\b(?:novel|landmark|remarkable|dramatic(?:ally)?|striking(?:ly)?|revolutioniz(?:e|es|ed|ing)|unprecedented|innovative)\b",
 ]
+
+MARKDOWN_LEAKS = [
+    (r"\*\*[^*\n]+\*\*", "markdown_bold"),
+    (r"(?<!`)`([A-Za-z0-9_./*-][^`\n']{0,60}?)(?<!`)`(?!`)", "markdown_backtick"),
+]
+
+CORP_AUTHOR_KEYWORDS = (
+    r"\b(?:Administration|Organization|Society|Association|Committee|"
+    r"Commission|Consortium|Ministry|Federation)\b"
+)
 
 UNIT_FAMILIES = {
     "pressure_stress": [r"\bPa\b", r"\bkPa\b", r"\bMPa\b", r"\bmmHg\b", r"dyn/cm", r"dyn\\cdot cm"],
@@ -91,6 +105,62 @@ def parse_bib_keys(bib_path: Path) -> set[str]:
         return set()
     content = bib_path.read_text(encoding="utf-8", errors="replace")
     return set(re.findall(r"@\w+\s*\{\s*([^,\s]+)\s*,", content))
+
+
+def _extract_braced_value(text: str, open_idx: int) -> tuple[str, int]:
+    depth = 0
+    for i in range(open_idx, len(text)):
+        if text[i] == "{":
+            depth += 1
+        elif text[i] == "}":
+            depth -= 1
+            if depth == 0:
+                return text[open_idx + 1 : i], i
+    return text[open_idx + 1 :], len(text) - 1
+
+
+def inspect_bib_hygiene(bib_path: Path) -> tuple[list[dict[str, str]], list[dict[str, str]]]:
+    """Check for unbraced corporate authors containing 'and' plus math tokens ($) inside .bib fields."""
+    if not bib_path.exists():
+        return [], []
+    content = bib_path.read_text(encoding="utf-8", errors="replace")
+    corp_warnings: list[dict[str, str]] = []
+    math_infos: list[dict[str, str]] = []
+    for em in re.finditer(r"@(\w+)\s*\{\s*([^,\s]+)\s*,", content):
+        key = em.group(2).strip()
+        entry_start = em.end()
+        next_entry = re.search(r"\n@", content[entry_start:])
+        entry_body = content[entry_start : entry_start + next_entry.start()] if next_entry else content[entry_start:]
+        for fm in re.finditer(r"\b(author|title|booktitle|journal)\s*=\s*\{", entry_body, flags=re.IGNORECASE):
+            field = fm.group(1).lower()
+            val, _ = _extract_braced_value(entry_body, fm.end() - 1)
+            stripped = val.strip()
+            if field == "author":
+                if re.search(CORP_AUTHOR_KEYWORDS, stripped) and " and " in stripped:
+                    if not (stripped.startswith("{") and stripped.endswith("}")):
+                        corp_warnings.append({
+                            "key": key,
+                            "field": "author",
+                            "value": stripped,
+                            "reason": "Corporate author contains 'and' without outer {{...}} double-bracing",
+                        })
+            if "$" in stripped:
+                math_infos.append({"key": key, "field": field, "value": stripped[:140]})
+    return corp_warnings, math_infos
+
+
+def inspect_esm_leftovers(manuscript_dir: Path) -> list[dict[str, object]]:
+    """Scan Electronic_Supplementary_Material.md (if present) for draft leftovers."""
+    esm_path = manuscript_dir / "Electronic_Supplementary_Material.md"
+    if not esm_path.is_file():
+        return []
+    hits: list[dict[str, object]] = []
+    pat = re.compile(r"(TODO_EVIDENCE|\bTODO\b|\bTBD\b|\bXXX\b|omitted from the text extract)", re.IGNORECASE)
+    for ln_no, line in enumerate(esm_path.read_text(encoding="utf-8", errors="replace").splitlines(), start=1):
+        m = pat.search(line)
+        if m:
+            hits.append({"file": esm_path.name, "line": ln_no, "match": m.group(0), "text": line.strip()[:160]})
+    return hits
 
 
 def extract_decimals(text: str) -> list[str]:
@@ -195,6 +265,7 @@ def main() -> int:
     todos: list[dict[str, object]] = []
     ai_hits: list[dict[str, object]] = []
     overclaim_hits: list[dict[str, object]] = []
+    markdown_leaks: list[dict[str, object]] = []
     unit_hits: dict[str, set[str]] = {k: set() for k in UNIT_FAMILIES}
     unledgered_decimals: dict[str, list[str]] = {}
     rounded_decimals: dict[str, list[str]] = {}
@@ -289,6 +360,9 @@ def main() -> int:
             for pat in OVERCLAIM_VERBS:
                 if re.search(pat, line, flags=re.IGNORECASE):
                     overclaim_hits.append({"file": rel, "line": line_no, "pattern": pat, "text": line.strip()})
+            for pat, kind in MARKDOWN_LEAKS:
+                if re.search(pat, line):
+                    markdown_leaks.append({"file": rel, "line": line_no, "kind": kind, "text": line.strip()})
 
         # Units
         for family, pats in UNIT_FAMILIES.items():
@@ -351,6 +425,8 @@ def main() -> int:
     unused_bib = sorted(k for k in bib_keys if k not in cited_keys)
     broken_refs = [{"file": f, "line": ln, "ref": r} for f, ln, r in refs if r not in labels]
     mixed_units = {fam: sorted(found) for fam, found in unit_hits.items() if len(found) > 1}
+    bib_hygiene_issues, bib_math_fields = inspect_bib_hygiene(bib_path)
+    esm_issues = inspect_esm_leftovers(manuscript_dir)
 
     report = {
         "files_scanned": [tf.relative_to(root).as_posix() for tf in tex_files],
@@ -358,6 +434,9 @@ def main() -> int:
         "cited_keys_count": len(cited_keys),
         "missing_citations": missing_cites,
         "unused_bib_keys": unused_bib,
+        "bib_hygiene_issues": bib_hygiene_issues,
+        "bib_math_fields": bib_math_fields,
+        "esm_issues": esm_issues,
         "citation_contexts": citation_contexts,
         "broken_refs": broken_refs,
         "missing_figures": missing_figures,
@@ -365,6 +444,7 @@ def main() -> int:
         "low_dpi_figures": low_dpi_figures,
         "float_issues": float_issues,
         "todos": todos,
+        "markdown_leaks": markdown_leaks,
         "ai_tell_hits": ai_hits,
         "overclaim_hits": overclaim_hits,
         "mixed_units": mixed_units,
@@ -413,6 +493,25 @@ def main() -> int:
             print(f"  - {item['file']}:{item['line']} -> {item['text']}")
     else:
         print("[OK] No TODO/TODO_EVIDENCE markers remaining.")
+
+    if esm_issues:
+        hard_failures += len(esm_issues)
+        print(f"[FAIL] ESM draft leftovers ({len(esm_issues)}):")
+        for item in esm_issues:
+            print(f"  - {item['file']}:{item['line']} [{item['match']}] -> {item['text']}")
+
+    if markdown_leaks:
+        hard_failures += len(markdown_leaks)
+        print(f"[FAIL] Raw Markdown syntax leaks inside .tex ({len(markdown_leaks)}):")
+        for item in markdown_leaks:
+            print(f"  - {item['file']}:{item['line']} [{item['kind']}] -> {item['text']}")
+
+    if bib_hygiene_issues:
+        print(f"[WARN] BibTeX corporate-author bracing warnings ({len(bib_hygiene_issues)}):")
+        for item in bib_hygiene_issues:
+            print(f"  - {item['key']} ({item['field']}): {item['reason']}")
+    if bib_math_fields:
+        print(f"[INFO] BibTeX fields containing LaTeX math '$' ({len(bib_math_fields)}; ensure .docx/.bbl exporters convert cleanly): {', '.join(i['key'] + ':' + i['field'] for i in bib_math_fields)}")
 
     if float_issues:
         print(f"[WARN] Float environments missing caption/label ({len(float_issues)}):")

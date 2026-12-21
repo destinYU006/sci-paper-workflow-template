@@ -12,9 +12,9 @@
   - `sci-paper-pipeline`：全流程总控（Stage 0–7）
   - `source-extractor`：从你的原始数据与文献中结构化提取事实账本
   - `cfd-uq-hemolysis`：CFD / ASME V&V 20 / GUM / UQ / ASTM F1841 导管泵溶血领域规范
-  - `red-team-reviewer`：独立审稿（输出**好的地方 + 不足的地方 + 改进方案 + 模拟结论**）
+  - `red-team-reviewer`：独立 5 轨红队审稿（含 `references/external-reviewer-playbook.md` 10 大外部审稿攻击面、独立算术复核及通用 `scripts/build_review_bundle.py` 打包脚本）
   - `academic-humanizer-gate`：定稿去 AI 味与动词强度校准（保护数值、公式、引用键）
-  - `numeric-audit`：内置 Python 一致性校验脚本 `scripts/numeric_consistency.py`
+  - `numeric-audit`：内置两套确定性校验脚本：`scripts/numeric_consistency.py`（`.tex`/`.bib`/`ESM.md` 审计）与 `scripts/submission_qa.py`（导出后 `.docx`/盲审版/`.bbl`/`.pdf`/`.zip` 终检）
   - `journal-submission-pack`：Stage 7 免费 SCI 期刊推荐、联网核对官方投稿要求、改格式与全套投稿材料生成
   - `reference-checking`：三遍式确定性文献审计（Pass 1 提取 → Pass 2 线上库核验/`chimeric`/`preprint_superseded`/DBLP → Pass 3 渲染 PDF 核验）
   - `evidence-calibrated-writing`：融合 `评审注意点.txt` 与精简文风规则（结论强度分级、统计/量纲/`dispersion`/Poiseuille sanity check、一句一论断、禁破折号、`<...>` 内联指令与可选 Overleaf Git 同步；科学克制优先于强硬 brevity）
@@ -44,12 +44,12 @@
    *（改完后再跑一次第 3 步，直到 `Fatal = 0` 且 `Major = 0`。）*
 5. **去 AI 味 + 回归校验定稿（Stage 6）**：
    > “按 `academic-humanizer-gate` 对 `manuscript/` 去 AI 味并校准动词强度，完成后运行 `numeric_consistency.py` 并对比改动，确认数字、公式、图表和引用键零误改。”
-6. **（强烈推荐）跨模型二次审稿**：把 `reviews/CROSS_MODEL_PROMPT.md` 连同 `manuscript/`、`extracted/data_ledger.md`、`extracted/novelty_matrix.md` 和关键图丢给另一个不同厂商的模型再挑一次刺，破除“同源盲区”。
+6. **（强烈推荐）跨模型完整审阅包二次审稿**：运行 `python .agents/skills/red-team-reviewer/scripts/build_review_bundle.py --root .` 生成单文件审阅包，连同 `reviews/CROSS_MODEL_PROMPT.md` 与 PNG/PDF 结果图丢给另一个不同厂商的模型再做 10 点结构/统计/代码审计，破除“同源盲区”。
 7. **推荐免费期刊 → 你选定 → 按官方要求改格式并打包投稿材料（Stage 7）**：
    * 先发（推荐阶段）：
      > “按 `journal-submission-pack` 执行 Stage 7A：结合 `manuscript/` 内容与主题，联网核实并推荐 5–8 本合适的**免费（无 APC / 传统订阅 / 混合非 OA / 钻石 OA）SCI 期刊**，标明是否有隐藏版面费/彩图费，写入 `submission/journal_shortlist.md`，**等我选定后再继续**。”
    * 你选定期刊后发（核验 + 改格式 + 备料阶段）：
-     > “我选定 ***[期刊名]***。请继续按 `journal-submission-pack` 执行 Stage 7B–7E：联网核实该期刊官方最新投稿指南与 AI 披露政策（记录到 `submission/journal_guidelines.md`），先备份 `manuscript/` 到 `submission/backup_pre_format/`，再严格按该期刊格式修改论文，并在 `submission/package/` 准备好 Cover Letter、Title Page、Highlights、Declarations、Reviewer 模板与 `SUBMISSION_CHECKLIST.md`，最后跑 `numeric_consistency.py` 做回归校验。”
+     > “我选定 ***[期刊名]***。请继续按 `journal-submission-pack` 执行 Stage 7B–7E：联网核实该期刊官方最新投稿指南与 AI 披露政策（记录到 `submission/journal_guidelines.md`），先备份 `manuscript/` 到 `submission/backup_pre_format/`，再严格按该期刊格式修改论文，并在 `submission/package/` 准备好 Cover Letter、Title Page、Highlights、Declarations、Reviewer 模板与 `SUBMISSION_CHECKLIST.md`，最后跑 `numeric_consistency.py` 和 `submission_qa.py` 做回归与导出后终检。”
 
 ---
 

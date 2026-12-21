@@ -33,9 +33,17 @@ Your primary goal is making every sentence's **claim strength exactly match its 
 - Use `significant` **only** for statistical significance, immediately followed by the **test name** and **$p$-value or confidence interval**. Use `substantial` or `notable` for practical magnitude.
 - **Banned**: `highly significant`, `trend toward significance`, `p=0.000`.
 - When $p > 0.05$: write **"no evidence of a difference"** — never write "no difference" or "equivalent". Claiming equivalence requires **TOST** with stated equivalence bounds and justification.
-- Multiple testing: specify the **testing family, correction method, and adjusted $p$**. Never mix $p$-values from different models (e.g., random-intercept vs random-slope).
+- **Difference-of-significances guard**: Never infer a metric/group-specific effect from "A has $p < 0.05$ while B has $p > 0.05$" (or overlapping CIs). Run and cite a formal paired interaction / DiD test.
+- **Negative-shift honesty**: When a 95% CI lies wholly below zero (e.g., $\Delta\sigma_{\mathrm{case}}^2 = -0.057\ [-0.118, -0.015]$), report a statistically supported **reduction/loss**, never soften it to "no evidence of gain".
+- Multiple testing: specify the **testing family, correction method, and adjusted $p$**. Never mix $p$-values from different models or ad hoc family sizes (e.g., `Holm-42` RI vs `Holm-6` RS).
 - When **number of clusters $< 30$**: do not report $p$ below `1e-20`; report `p < 0.001` together with **effect size and CI**.
-- **Bootstrap $p$-values**: respect permutation/resample resolution $B$ (e.g., for $B = 1000$, report `p < 0.002`, not `p = 0.000`).
+- **Bootstrap $p$-values & MC coverage**: declare the resolution floor ($p_{\mathrm{boot}} < 2/[B+1]$, e.g., $p_{\mathrm{boot}} < 0.002$ for $B=1000$) **at first appearance in the Abstract**; never report `p = 0.000`. When internal MC coverage is $<95\%$ (e.g., $\approx 92\%$), tag borderline $p \in [0.03, 0.05]$ as **`marginal/tentative`**.
+- **Power & confounding attribution**: Do not write `"lacked significance solely from low power"`; write **`"may reflect low power and confounding"`**, stating analytic power and target effect size $|c|$.
+
+### 2.5 Headline Parity & Sensitivity Calibration (Title / Abstract / Conclusion)
+- **Unconditional vs. conditional parity**: Abstract and Conclusion must give **equal weight** to conditional/null/adverse outcomes (e.g., rising unexplained variance, null `VR`/`W_cond`) alongside unconditional gains.
+- **Sensitivity survival**: Do not headline `"persisted across all six endpoints"` if a coding flip or alternate check breaks significance on several endpoints — state exactly which subset survived.
+- **Construct fidelity**: Do not label re-thresholded metrics (`LSA*`) as quotient normalization, or post-hoc reduced models (`Phys_4F`) as superior generalization without reporting leak-free nested CV.
 
 ### 3. Novelty & Evaluative Words
 - **Banned hype words**: `novel`, `first`, `landmark`, `groundbreaking`, `remarkable`, `dramatic`, `striking`, `revolutionizes`, `unprecedented`, `innovative`, `comprehensive`, `robust`, `crucial`, `key`, `critical`, `important`, `unique` *(replace evaluative adjectives/adverbs with exact numbers wherever possible)*.
@@ -43,15 +51,17 @@ Your primary goal is making every sentence's **claim strength exactly match its 
 
 ### 4. Generalization & Causality
 - Bound conclusions strictly to the **studied sample/regime** (e.g., "across the 5 tested catheter-pump cases / $Q \in [1, 5]\text{ L/min}$").
-- Without experimental manipulation, do **not** use `causes`, `leads to`, or `drives`.
+- Without experimental manipulation, do **not** use `causes`, `leads to`, or `drives`. Do **not** describe post-solution endogenous variables (`outflow division`, `residence time`, $\Delta P$ at fixed $Q$) as exogenous `"harmonization levers"`.
 - Never call a regression coefficient a "mechanism"; write `is compatible with the hypothesis that ...`.
-- **Variance decomposition without ground truth** must be called **`dispersion`**, NOT `uncertainty`, `accuracy`, or `signal`.
+- **Variance decomposition without ground truth** must be called **`dispersion`** (or `reproducibility dispersion`), NOT `uncertainty`, `accuracy`, `conditional precision`, `credibility bounds`, or `signal`.
+- Use `"extending [prior benchmark]"` rather than claiming prior benchmark reports `"failed to"` or `"did not"` quantify aspects unless verified verbatim.
 
 ### 5. Fluid Mechanics & Dimensional Logic
-- Scaling laws must pass **dimensional analysis** (e.g., $Re \propto Q/(\mu D)$), with **statistical power** stated when tested empirically.
-- **Identity regressions** (e.g., regressing simulated output against Hagen–Poiseuille law) may only be called a **`sanity check`**, NEVER validation.
-- Physical explanations require supporting evidence; otherwise state them explicitly as **hypotheses**.
-- Separate **direct effects vs total effects**; mark **mediating variables** (e.g., outflow split ratio, residence time) explicitly in the model specification.
+- Scaling laws must pass **dimensional analysis** (e.g., $Re \propto Q/(\mu D)$), with **statistical power at explicit target $|c|$** stated when tested empirically; exclude dimensionally invalid log-odds endpoints from elasticity contrasts.
+- **Identity regressions** (e.g., regressing simulated output against Hagen–Poiseuille law) may only be called an **`algebraic sanity check`**, NEVER validation or `"recovered laminar scaling"`.
+- Match physical analogies to the actual $\mathrm{Re}$/Womersley/geometry regime; otherwise state them explicitly as **hypotheses** (never invoke turbulent Blasius $Q^{1.75}$ or flat-plate $\delta \propto \mathrm{Re}^{-1/2}$ in laminar bifurcation flows).
+- Separate **direct effects vs total effects**; mark **mediating/collider variables** (e.g., outflow split ratio, residence time) explicitly in the model specification.
+- Use `k - 1` df for finite-sample variance across $k$ fixed geometries, and `k - 2` df for bivariate cross-case Pearson $r$.
 
 ### 6. Data & Self-Consistency
 - Sync every number across Abstract, main text, Tables, Figures, and Cover Letter.

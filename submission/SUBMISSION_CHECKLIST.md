@@ -13,7 +13,9 @@
 - `[ ]` Line numbering / double-spacing applied (if required)
 - `[ ]` Blinded copy prepared with identifiers removed (if double-blind)
 - `[ ]` Figures meet DPI, format, width, and count limits; tables formatted cleanly
-- `[ ]` `numeric_consistency.py` passed (`hard failures: 0`) & diff vs backup checked
+- `[ ]` `numeric_consistency.py` passed (`hard failures: 0`, `0` warnings; incl. `.bib` corporate-author hygiene & `ESM.md` leftovers) & diff vs backup checked
+- `[ ]` `submission_qa.py` passed (`failures: 0`: `.docx` / blinded `.docx` / `.bbl` / `.pdf` / `.zip` — zero stray `\`, `$`, `**`, backticks, dropped metric stars like `LSA*`, split corporate authors, author leaks, or corrupt archives)
+- `[ ]` Cross-model full-bundle review completed (`build_review_bundle.py` + `CROSS_MODEL_PROMPT.md` + PNG figures on a second model family)
 
 ## Submission Materials (`submission/package/`)
 - `[ ]` `cover_letter.md` (with non-OA free-route reminder if hybrid)
