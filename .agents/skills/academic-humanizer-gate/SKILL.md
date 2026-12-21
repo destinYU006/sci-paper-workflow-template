@@ -17,13 +17,16 @@ Polish `manuscript/` for natural, concise, journal-ready English **without chang
 - Technical domain terms (e.g., `Normalized Index of Hemolysis`, `Grid Convergence Index`, `Reynolds shear stress`, `ASME V&V 20`, `ASTM F1841`).
 
 ## Editing Rules
-1. **Remove generic AI-tell phrasing**: e.g., `delve`, `tapestry`, `paves the way`, `groundbreaking`, `it is important to note that`, `plays a crucial role`, `underscores the importance`, `in conclusion, it can be seen that`.
-2. **Calibrate verb strength to evidence**:
-   - Deterministic numerical/experimental match within uncertainty → `agree with`, `are consistent with`, `remain within the validation uncertainty`
-   - Strong trend under tested conditions → `indicate`, `suggest`, `demonstrate under the tested conditions`
-   - Never use `prove`, `guarantee`, `definitely`, `completely eliminate` for CFD or empirical hemolysis tests.
-3. **Prefer concise, direct academic prose**: Replace bloated nominalizations and repetitive paragraph openers; maintain consistent tense (past for performed methods/results, present for established facts/equations/figures).
-4. **Protect nuance & hedging**: Preserve explicit caveats about model limitations, extrapolation bounds, and overlapping uncertainty intervals.
+Apply **`evidence-calibrated-writing`** rules strictly (evidence-strength accuracy always overrides aggressive brevity / "no hedging"):
+1. **Remove generic AI-tell phrasing & throat-clearing**: e.g., `delve`, `tapestry`, `paves the way`, `groundbreaking`, `it is important to note that`, `it should be emphasized that`, `plays a crucial role`, `underscores the importance`, `in conclusion, it can be seen that`, paragraph openers `Furthermore`, `Moreover`, `Additionally`.
+2. **Calibrate verb strength to evidence (max one qualifier)**:
+   - Association/regression only → `associated with`, `is related to`, `is compatible with`
+   - Statistical test support → `suggests`, `supports`, `is consistent with`
+   - Independent validation / ground truth → `demonstrates`, `confirms` *(cite basis)*
+   - Never use `prove`, `eliminate`, `eradicate`, `conclusively show`, `completely remove`, `guarantee`, `definitely`.
+3. **Avoid hype & banned statistical phrasing**: replace `novel`, `first` (unless search scope stated; else `to our knowledge`), `landmark`, `remarkable`, `dramatic`, `striking`, `revolutionizes`, `highly significant`, `trend toward significance`, `p=0.000` with exact numbers and proper test + `p`/CI.
+4. **Clean sentence mechanics**: one claim per sentence, active voice with named subjects, no em-dashes (`—`), no tell-then-show colons, no bullet points in running prose.
+5. **Protect nuance & hedging**: Preserve explicit caveats about model limitations, extrapolation bounds, `dispersion` vs `uncertainty`, and overlapping uncertainty intervals.
 
 ## Mandatory Verification After Polishing
 1. Run `python .agents/skills/numeric-audit/scripts/numeric_consistency.py`.

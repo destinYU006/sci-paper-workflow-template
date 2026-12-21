@@ -30,9 +30,12 @@ AI_TELLS = [
     r"\bgroundbreaking\b",
     r"\bgame[- ]changing\b",
     r"\bit is important to note that\b",
+    r"\bit should be emphasized that\b",
     r"\bplays a crucial role\b",
     r"\bunderscores the importance\b",
     r"\bin conclusion,\s+it can be seen\b",
+    r"^\s*(?:Furthermore|Moreover|Additionally|Notably|Interestingly),",
+    r"—",
 ]
 
 OVERCLAIM_VERBS = [
@@ -41,9 +44,18 @@ OVERCLAIM_VERBS = [
     r"\bguarantees?\b",
     r"\bguaranteed\b",
     r"\bcompletely eliminates?\b",
+    r"\bcompletely removes?\b",
+    r"\beliminates?\b",
+    r"\beradicates?\b",
+    r"\bconclusively shows?\b",
     r"\bdefinitely\b",
     r"\bundeniably\b",
     r"\bflawless(ly)?\b",
+    r"\bhighly significant\b",
+    r"\btrend(?:s|ed|ing)? toward significance\b",
+    r"\bp\s*=\s*0\.000\b",
+    r"\bmay\s+(?:possibly|perhaps|potentially)\b",
+    r"\b(?:novel|landmark|remarkable|dramatic(?:ally)?|striking(?:ly)?|revolutioniz(?:e|es|ed|ing)|unprecedented|innovative)\b",
 ]
 
 UNIT_FAMILIES = {

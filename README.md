@@ -16,6 +16,8 @@
   - `academic-humanizer-gate`：定稿去 AI 味与动词强度校准（保护数值、公式、引用键）
   - `numeric-audit`：内置 Python 一致性校验脚本 `scripts/numeric_consistency.py`
   - `journal-submission-pack`：Stage 7 免费 SCI 期刊推荐、联网核对官方投稿要求、改格式与全套投稿材料生成
+  - `reference-checking`：三遍式确定性文献审计（Pass 1 提取 → Pass 2 线上库核验/`chimeric`/`preprint_superseded`/DBLP → Pass 3 渲染 PDF 核验）
+  - `evidence-calibrated-writing`：融合 `评审注意点.txt` 与精简文风规则（结论强度分级、统计/量纲/`dispersion`/Poiseuille sanity check、一句一论断、禁破折号、`<...>` 内联指令与可选 Overleaf Git 同步；科学克制优先于强硬 brevity）
 - `inputs/`：你投放原始材料的地方
   - `idea.md`：写下你的想法、目标期刊和核心假设
   - `data/`：放 CSV、Excel、求解器日志、测试记录
@@ -51,7 +53,7 @@
 
 ---
 
-## 已集成的第三方开源 Skill（共 43 个 = 7 个自建 + 36 个开源精选）
+## 已集成的第三方开源 Skill（共 45 个 = 9 个自建/整合 + 36 个开源精选）
 
 全部已直接放进本项目的 `.agents/skills/`（按需加载，不撑爆上下文），完整来源、commit 与开源协议见 [THIRD_PARTY_SKILLS.md](THIRD_PARTY_SKILLS.md)：
 

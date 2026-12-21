@@ -41,7 +41,7 @@ Follow these stages in order. Do not skip gates. Log every stage in `logs/writin
 3. Update `extracted/data_ledger.md` with verified computed metrics and log decisions in `logs/writing_log.md`.
 
 ## Stage 3 — Logged Section Drafting (Evidence-First Order)
-1. Draft `manuscript/sections/` in this order so narrative never outruns evidence:
+1. Draft `manuscript/sections/` in this order so narrative never outruns evidence (apply **`evidence-calibrated-writing`** — evidence-strength accuracy always overrides aggressive brevity):
    1. `02_methods.tex` (CFD setup, V&V, UQ framework, hemolysis model/test protocol)
    2. `03_results.tex` (factual reporting with uncertainty bounds; no over-claiming)
    3. `04_discussion.tex` (interpretation, physical mechanism, benchmark comparison, explicit limitations)
@@ -54,7 +54,7 @@ Follow these stages in order. Do not skip gates. Log every stage in `logs/writin
 ## Stage 4 — Independent Red-Team Audit (`red-team-reviewer`)
 1. Enforce **write–review separation**:
    - Preferably launch a **fresh isolated reviewer subagent** (or instruct the user to open a new chat) with **no drafting memory**.
-   - Provide only: `manuscript/` (including actual figures in `manuscript/figures/`), `extracted/data_ledger.md`, `extracted/lit_matrix.md`, `extracted/novelty_matrix.md`, `inputs/literature/references.bib`, and the audit skills (`red-team-reviewer`, `cfd-uq-hemolysis`, `numeric-audit`).
+   - Provide only: `manuscript/` (including actual figures in `manuscript/figures/`), `extracted/data_ledger.md`, `extracted/lit_matrix.md`, `extracted/novelty_matrix.md`, `inputs/literature/references.bib`, and the audit skills (`red-team-reviewer`, `cfd-uq-hemolysis`, `reference-checking`, `evidence-calibrated-writing`, `numeric-audit`).
    - Also remind the user they can run `reviews/CROSS_MODEL_PROMPT.md` on a **different model family** to break same-model blind spots.
 2. Save the structured report to `reviews/review_round_N.md` containing:
    - Strengths (好的地方)

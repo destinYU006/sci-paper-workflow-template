@@ -24,6 +24,8 @@ You are operating inside a self-contained, reusable English SCI paper project. F
 ## 4. Target Domain & Figures
 - Target format: English SCI journal manuscript (LaTeX in `manuscript/`).
 - Domain constraints live in `.agents/skills/cfd-uq-hemolysis/SKILL.md`.
+- Claim-evidence wording & statistical reporting rules live in `.agents/skills/evidence-calibrated-writing/SKILL.md` (when concise style conflicts with warranted evidence-matched hedging, scientific rigor ALWAYS wins).
+- Citation verification uses the deterministic three-pass workflow in `.agents/skills/reference-checking/SKILL.md` (extract → live DB verify → rendered PDF check).
 - Real quantitative plots (CFD contours, residuals, error bars, UQ distributions, hemolysis curves) must come from real solver/Python/MATLAB outputs in `manuscript/figures/` — never generate synthetic data plots with image generators.
 
 ## 5. Regression Safety

@@ -36,6 +36,12 @@ Apply these domain constraints when verifying calculations, drafting `Methods/Re
 ## 4. Red-Line Failure Modes (Auto-Flag as Major or Fatal)
 - Missing mesh/grid independence study for quantitative shear or hemolysis predictions.
 - Unvalidated CFD claiming quantitative (absolute) hemolysis accuracy without calibration or experimental uncertainty bounds.
-- Confusing correlation or sensitivity with physical causation.
-- Reporting means without SD/CI/sample size, or using parametric tests without checking normality/homoscedasticity.
+- Confusing correlation or sensitivity with physical causation, or failing to separate **direct vs total effects** and label **mediators** (e.g., outflow split ratio, residence time).
+- Calling an **identity regression** (e.g., regressing output against Hagen–Poiseuille law) "validation" — it is only a **`sanity check`**.
+- Calling **variance decomposition without ground truth** "uncertainty", "accuracy", or "signal" — call it **`dispersion`**.
+- Empirical scaling laws presented without **dimensional analysis** (e.g., $Re \propto Q/(\mu D)$) and statistical power.
+- Reporting means without SD/CI/sample size, using parametric tests without assumption checks, or claiming "no difference / equivalent" from $p > 0.05$ without **TOST** and justified equivalence bounds.
+- Mixing $p$-values across different model specifications (e.g., random-intercept vs random-slope), reporting $p < 10^{-20}$ when **clusters $< 30$** (cap at `p < 0.001` with effect size and CI), or exceeding **bootstrap $p$-value resolution** (e.g., $B = 1000 \rightarrow p < 0.002$).
+- Missing **step-by-step exclusion trace** reconciling `n`, cluster count, and missing observations; calling outliers `genuine` or `error` without evidence.
+- Plot scale mismatching analysis scale (e.g., boxplots of log-transformed data must compute whiskers on the log scale).
 - Mixing units (e.g., Pa vs dyn/cm², mL/min vs L/min, mg/dL vs g/L) without explicit conversion.
