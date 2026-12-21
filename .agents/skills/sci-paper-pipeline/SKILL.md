@@ -5,9 +5,10 @@ description: >-
   facts from user-provided data and literature, building the claim-evidence
   outline, verifying statistics/UQ calculations, drafting logged LaTeX sections,
   running an independent red-team audit (strengths, weaknesses, fix plan),
-  revising in a loop, and finalizing with humanization and numeric checks.
-  Use when the user starts a new paper or asks to run/continue any stage of the
-  paper workflow.
+  revising in a loop, finalizing with humanization and numeric checks, and
+  preparing a free-journal shortlist, verified author guidelines, reformatted
+  manuscript, and full submission package. Use when the user starts a new paper
+  or asks to run/continue any stage of the paper workflow.
 ---
 
 # SCI Paper End-to-End Pipeline
@@ -74,4 +75,11 @@ Follow these stages in order. Do not skip gates. Log every stage in `logs/writin
 2. Run `python .agents/skills/numeric-audit/scripts/numeric_consistency.py`.
 3. Review `git diff` (if Git is initialized) and verify LaTeX compilation (if `tectonic`/`pdflatex`/`latexmk` is installed).
 4. Append final summary and AI-disclosure reminder (for target SCI journal guidelines) to `logs/writing_log.md`.
-5. Note on target-journal formats: `manuscript/main.tex` is a generic `article` scaffold — swap in the target journal's official `.cls/.bst` template (Elsevier/ASME/Springer/Wiley) before submission, or export `.docx` via `pandoc` if the journal requires Word.
+
+## Stage 7 — Free Journal Selection, Guideline Verification & Submission Package (`journal-submission-pack`)
+1. Activate `journal-submission-pack`:
+   - **7A**: Search online and recommend 5–8 suitable **free (no-APC: subscription / hybrid non-OA / diamond OA)** SCI/SCIE journals matched to the manuscript; save to `submission/journal_shortlist.md` (explicitly noting any hidden page/color charges). **HARD STOP and wait for the user to choose one.**
+   - **7B**: Once chosen, verify that journal's **official** Author Guidelines, LaTeX/Word template, and AI-use policy online (mark unclear items `UNVERIFIED — confirm on portal`); record in `submission/journal_guidelines.md`.
+   - **7C**: Back up `manuscript/` to `submission/backup_pre_format/`, then reformat `manuscript/` strictly to the journal spec (plus blinded copy if double-blind; `.docx` via `pandoc` if Word is required).
+   - **7D**: Prepare all submission materials in `submission/package/` (`cover_letter.md`, `title_page.md`, `highlights.md`, `declarations.md`, `suggested_reviewers.md` placeholders only, `graphical_abstract_brief.md` if needed, `SUBMISSION_CHECKLIST.md`).
+   - **7E**: Re-run `python .agents/skills/numeric-audit/scripts/numeric_consistency.py`, verify zero unintended numeric/equation/citation loss vs `submission/backup_pre_format/`, check Abstract/Highlights word & character counts programmatically, attempt compilation if toolchain is available, and log completion in `logs/writing_log.md`.

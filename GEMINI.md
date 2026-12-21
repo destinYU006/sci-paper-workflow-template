@@ -30,3 +30,8 @@ You are operating inside a self-contained, reusable English SCI paper project. F
 - After every substantive edit or humanization pass, run `.agents/skills/numeric-audit/scripts/numeric_consistency.py` and verify zero unintended mutations to numbers, equations, figures, or `\cite{...}` keys.
 - Remember: automated scripts cannot catch swapped subject labels (e.g., Pump A vs Pump B) or physical solver mistakes; always surface those explicitly for human review.
 - Respond to the user in Chinese when discussing workflow/review findings, while drafting `manuscript/` in publication-ready English.
+
+## 6. Free Journal Selection & Submission Hygiene (Stage 7)
+- Never guess journal APC/fee models, word/page limits, citation styles, figure DPI requirements, or AI-disclosure rules from memory — verify live online against the journal's official website and record URLs + verification date in `submission/journal_shortlist.md` and `submission/journal_guidelines.md`.
+- Always stop and wait for the user to choose a target journal before reformatting `manuscript/` or generating final submission files.
+- Always back up `manuscript/` to `submission/backup_pre_format/` before reformatting, and never invent author emails, funding numbers, ethics IDs, or suggested reviewers (use `% TODO_USER` placeholders).
