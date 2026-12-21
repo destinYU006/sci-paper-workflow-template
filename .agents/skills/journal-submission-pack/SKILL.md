@@ -43,7 +43,7 @@ Never guess journal fees, limits, or formatting rules from memory. Always verify
 ## Step 7C — Back Up & Reformat Manuscript Strictly to Journal Spec
 1. **Safety backup first**: Copy `manuscript/` to `submission/backup_pre_format/` before making any formatting changes.
 2. Reformat `manuscript/` to strictly follow `submission/journal_guidelines.md`:
-   - Swap `main.tex` document class / packages / `\bibliographystyle` to the journal's official template (or document exact Word `.docx` conversion — protect `\{`/`\}`, split LaTeX table rows on `(?<!\\)&` so `\&` never creates extra columns, convert `\mid` → `|`, protect metric stars `AWSS*`/`MWSS*`/`LSA*` and inline backtick spans before Markdown italic stripping, double-brace corporate BibTeX authors `{{U.S. Food and Drug Administration}}` so `"and"` is not split, convert `$R^2$` → `R²` in `.bib` titles, preserve `Online ahead of print` entries without fabricated volume/pages, and prefer native OMML equations).
+   - Swap `main.tex` document class / packages / `\bibliographystyle` to the journal's official template (or convert to native editable OMML `.docx` via `Pandoc` + **`manuscript-typesetting-qa`** if Word is required, enforcing style-contract `reference-doc.docx`, three-line tables, and pagination locks — protect `\{`/`\}`, split LaTeX table rows on `(?<!\\)&` so `\&` never creates extra columns, convert `\mid` → `|`, protect metric stars `AWSS*`/`MWSS*`/`LSA*` and inline backtick spans before Markdown italic stripping, double-brace corporate BibTeX authors `{{U.S. Food and Drug Administration}}` so `"and"` is not split, convert `$R^2$` → `R²` in `.bib` titles, preserve `Online ahead of print` entries without fabricated volume/pages, and prefer native OMML equations).
    - Adjust Abstract word count & structure, Keywords, section titles, line numbering, double spacing, figure/table placement & captions, reference formatting, and equation numbering.
    - If the journal uses **double-blind review**, create a separate blinded copy under `submission/package/manuscript_blinded/` stripping author names, affiliations, funding, acknowledgments, and identifying repository URLs.
    - **Never alter scientific numbers, results, statistical values, or citation meanings while reformatting.**
@@ -59,10 +59,13 @@ Generate tailored, ready-to-upload drafts based on the templates in `submission/
 6. `suggested_reviewers.md` — structured template fields ONLY (**never invent reviewer names, affiliations, or email addresses**).
 7. `SUBMISSION_CHECKLIST.md` — completed item-by-item check mapped to each portal upload slot.
 
-## Step 7E — Regression & Post-Export Integrity Gate
+## Step 7E — Regression, Typesetting QA & Post-Export Integrity Gate
 1. Run `python .agents/skills/numeric-audit/scripts/numeric_consistency.py` (`.tex`, `.bib` hygiene, `ESM.md` draft leftovers).
 2. Run `python .agents/skills/numeric-audit/scripts/submission_qa.py --root . [--forbid-terms "Author,Email,ORCID,Affiliation"] [--abstract-min 150 --abstract-max 250 --body-max 6000]` to verify ALL exported `.docx` / blinded `.docx` / `.bbl` / `.pdf` / `.zip` deliverables (zero stray `\`, `$`, `**`, backticks, `TODO`, dropped metric stars, split corporate authors, blinded leaks, or corrupt archives).
-3. Verify **zero unintended changes** to numerical values, equations, and `\cite{...}` keys compared to `submission/backup_pre_format/` (report any intentional trims like Abstract shortening explicitly).
-4. Verify Highlights character counts and Abstract/body word counts programmatically.
-5. Test LaTeX compilation (if `tectonic` / `pdflatex` / `latexmk` is installed) and check for errors/overflows; otherwise clearly state compilation was not run locally.
+3. Run the dual-track pre-submission typesetting QA gate in **`manuscript-typesetting-qa`**:
+   - **LaTeX track**: `audit_latex_build.py --compile` (4-pass build, `0` TeX/BibTeX errors/warnings, `0` undefined refs/citations, `0` `Overfull \hbox > 1.0 pt`, `>= 300 DPI`) + page-by-page PDF visual check.
+   - **Word (`.docx`) track**: `polish_docx_academic.py`, `audit_docx_layout.py --strict`, and `export_docx_via_word.ps1` (real `WINWORD.EXE` COM PDF export on Windows) + page-by-page PDF visual check.
+   - If any local TeX/Word/Pandoc component is unavailable, clearly state what was not run.
+4. Verify **zero unintended changes** to numerical values, equations, and `\cite{...}` keys compared to `submission/backup_pre_format/` (report any intentional trims like Abstract shortening explicitly).
+5. Verify Highlights character counts and Abstract/body word counts programmatically.
 6. Record the chosen journal, verified URLs, reformatting changes, QA results, and any remaining user actions (`TODO_USER` items like real author names, funding numbers, ethics IDs, suggested reviewers) in `logs/writing_log.md`.
