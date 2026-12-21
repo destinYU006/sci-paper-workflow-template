@@ -1,0 +1,32 @@
+# SCI Paper Workflow Rules (CFD / Statistics / UQ / Hemolysis)
+
+You are operating inside a self-contained, reusable English SCI paper project. Follow these always-on rules strictly:
+
+## 1. Zero-Hallucination & Single Source of Truth
+- Never invent, estimate, interpolate, or silently alter simulation outputs, mesh counts, $y^+$, GCI, $u_{\text{val}}$, statistical $p$-values, confidence intervals, hemolysis indices (NIH/MIH), blood parameters, or references.
+- Every numerical fact written into `manuscript/` must trace back to `extracted/data_ledger.md` (which itself must cite exact source files in `inputs/data/`).
+- Every citation key written into `manuscript/` must exist in `inputs/literature/references.bib` and match its actual content recorded in `extracted/lit_matrix.md`.
+- If a required value, validation run, or citation is missing, record it in `extracted/evidence_gaps.md` and insert a visible `% TODO_EVIDENCE: ...` marker — never fabricate prose to cover a gap.
+
+## 2. Traceable Process Logging
+- The writing process itself is part of this project. After every major stage (extraction, outline, calculation check, drafting pass, review, revision, polish), append a concise dated entry to `logs/writing_log.md` noting inputs read, files updated, key decisions, and open gaps.
+
+## 3. Write–Review Context Separation
+- Do NOT self-approve a draft inside the same reasoning flow that wrote it.
+- During auditing (Phase 4), activate `red-team-reviewer` in a **fresh conversation or an isolated subagent** that only reads `manuscript/` (including actual figure images), `extracted/data_ledger.md`, `extracted/lit_matrix.md`, `extracted/novelty_matrix.md`, `inputs/literature/references.bib`, and the audit skills.
+- Also flag the user to run `reviews/CROSS_MODEL_PROMPT.md` on a second model family before submission to reduce same-model blind spots.
+- Every review report saved in `reviews/review_round_N.md` must include:
+  1. **Strengths (好的地方)** with concrete evidence
+  2. **Weaknesses (不足的地方)** grouped by `Fatal / Major / Minor` and tagged `Knowledge / Logic / Evidence / Numeric / Citation / Writing`
+  3. **Actionable Fix Plan (改进方案)** distinguishing what requires real CFD/lab runs vs manuscript edits
+  4. **Simulated Editorial Verdict** (`Reject / Major Revision / Minor Revision / Accept-Ready`)
+
+## 4. Target Domain & Figures
+- Target format: English SCI journal manuscript (LaTeX in `manuscript/`).
+- Domain constraints live in `.agents/skills/cfd-uq-hemolysis/SKILL.md`.
+- Real quantitative plots (CFD contours, residuals, error bars, UQ distributions, hemolysis curves) must come from real solver/Python/MATLAB outputs in `manuscript/figures/` — never generate synthetic data plots with image generators.
+
+## 5. Regression Safety
+- After every substantive edit or humanization pass, run `.agents/skills/numeric-audit/scripts/numeric_consistency.py` and verify zero unintended mutations to numbers, equations, figures, or `\cite{...}` keys.
+- Remember: automated scripts cannot catch swapped subject labels (e.g., Pump A vs Pump B) or physical solver mistakes; always surface those explicitly for human review.
+- Respond to the user in Chinese when discussing workflow/review findings, while drafting `manuscript/` in publication-ready English.
