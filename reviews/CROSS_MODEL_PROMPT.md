@@ -31,7 +31,7 @@ file/line/CSV/ledger references for every issue found:
    - P7 内生求解后变量（出流比、停留时间、压差等）中介/对撞偏倚与直接/总效应区分、离群值排除标准对称性及混合来源敏感性定位
    - P8 第一性原理流态与量纲检查（恒等回归仅作 algebraic sanity check，禁止称“验证/恢复层流标度”；检验雷诺数/Womersley/流体力学类比是否匹配实际工况；量纲对比需看单斜率与明确目标效应 |c| 的功效；禁止对 logit 做弹性检验；CFD 网格/y+/GCI/RSS/ASTM F1841 适用边界）
    - P9 分析单位一致性（提交 vs 聚类）、固定 k 几何自由度（方差 k-1 df vs Pearson r k-2 df）、总览队列/家族表（Table 1）与独立算术复核（表内加和、乘积、Holm 乘子、LRT 混合分布、缺失链）
-   - P10 图像与导出成稿完整性（实际图片坐标轴/双轴/图例/误差棒/标注、边际 CI 重叠 vs 配对差值说明；若附渲染稿检查反斜杠、$R^2$、星号丢失、机构作者拆错、在线优先文献页码、草稿残留与盲审泄漏）
+   - P10 投稿全套件一致性、图像与导出成稿完整性（核查 `cover_letter`、`highlights`、`title_page`、`declarations`、`graphical_abstract_brief`、`response_to_reviewers`、`ESM` 与正文在标题、数量、数值、条件性边界 `P3`、`locked_decisions.md` 术语及克制用词上是否 100% 一致，排查推销/夸大/AI 套话；检查实际图片坐标轴/双轴/图例/误差棒/标注；若附渲染稿检查反斜杠、`$R^2$`、星号丢失、机构作者拆错、在线优先文献页码、草稿残留与盲审泄漏）
 4. 不足的地方（Weaknesses）：逐条编号（XM-01, XM-02...），每条标注：
    - 严重度：Fatal / Major / Minor
    - 类型：Knowledge / Logic / Evidence / Numeric / Code-Bug / Figure-Text Mismatch / Novelty / Statistics-UQ / Citation / Writing

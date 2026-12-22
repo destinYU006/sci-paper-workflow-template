@@ -115,6 +115,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "<skill_dir>\scripts\export_
 | Journal accepts LaTeX (preferred for math-heavy SCI papers) | Track A (L1–L4) | Master `.tex`/`.bib` + `figures/` + compiled `.pdf` |
 | Journal requires `.docx` or collaborator reviews in Word | Track B (W1–W4) | Polished OMML `.docx` + Word-rendered preview `.pdf` |
 | Submit LaTeX + keep Word backup for reviewers/archive | Track A first (master source), then Track B | Master LaTeX + verified OMML `.docx` |
+| Companion portal uploads (`Cover_Letter.docx`, `Title_Page.docx`, `Highlights.docx`, `Declarations.docx`, `Response_to_Reviewers.docx`, `ESM.docx`/`.pdf`) | Track B (W1–W4) or Track A (L1–L4) | Polished companion deliverables passing `submission_qa.py` + visual PDF audit |
 | Pure Markdown draft converted for reports/standards | Track B (W1–W4) | Polished `.docx` + Word-rendered preview `.pdf` |
 
 ## Completion Criteria Checklist

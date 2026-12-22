@@ -195,17 +195,19 @@ def main() -> int:
     body.append("---\n\n## Section 5 — Reviews, Responses, Submission Docs & Writing Log\n\n")
     add_file("5. Idea", root / "inputs" / "idea.md", "markdown", "", 4)
     if (root / "reviews").exists():
+        add_file("5. Locked Decisions", root / "reviews" / "locked_decisions.md", "markdown", "", 4)
         for md in sorted((root / "reviews").glob("review_round_*.md")) + sorted((root / "reviews").glob("response_*.md")):
             add_file("5. Reviews", md, "markdown", "", 4)
+        add_file("5. Submission Review", root / "reviews" / "submission_review.md", "markdown", "", 4)
     for sub_md in [
         root / "submission" / "journal_guidelines.md",
         root / "submission" / "SUBMISSION_CHECKLIST.md",
-        root / "submission" / "package" / "title_page.md",
-        root / "submission" / "package" / "cover_letter.md",
-        root / "submission" / "package" / "declarations.md",
-        root / "submission" / "package" / "highlights.md",
     ]:
         add_file("5. Submission", sub_md, "markdown", "", 4)
+    pkg_dir = root / "submission" / "package"
+    if pkg_dir.is_dir():
+        for pkg_md in sorted(pkg_dir.glob("*.md")):
+            add_file("5. Submission Package", pkg_md, "markdown", "", 4)
     add_file("5. Process Log", root / "logs" / "writing_log.md", "markdown", "", 4)
 
     prompt_md = read_utf8(root / "reviews" / "CROSS_MODEL_PROMPT.md") if (root / "reviews" / "CROSS_MODEL_PROMPT.md").is_file() else ""

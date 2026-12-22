@@ -69,6 +69,16 @@ Your primary goal is making every sentence's **claim strength exactly match its 
 - Apply uniform **outlier criteria**; calling a point `genuine` or `error` requires explicit evidence.
 - Match **plot scale to analysis scale** (e.g., boxplots for log-transformed models must compute whiskers on the log scale).
 
+### 7. Submission Package Parity & Restraint (All Stage 7 Files)
+Apply these identical evidence-calibration rules to **every** submission-facing file: `cover_letter.md`, `highlights.md`, `title_page.md`, `declarations.md`, `graphical_abstract_brief.md`, `response_to_reviewers.md`, `Electronic_Supplementary_Material.md`, and their `.docx`/`.pdf` exports:
+- **Claim ceiling rule**: No companion document may use a stronger causal verb, broader generalization, or higher certainty tier than `00_abstract.tex` and `05_conclusion.tex`.
+- **Headline Parity (`P3`)**: Cover Letters, Highlights, and Graphical Abstracts must preserve the manuscript's conditional, null, and sensitivity-fragile outcomes alongside favorable findings, and obey every `LOCKED` rule in `reviews/locked_decisions.md` (e.g., `dispersion` vs unvalidated `accuracy`, `algebraic sanity check` vs `validation`).
+- **Title, count & numeric parity**: Manuscript title must match `\title{...}` in `main.tex` verbatim; figure/table/reference/word counts on `title_page.md` must come from code; every decimal in Cover Letter, Highlights, and Graphical Abstract must trace to both `extracted/data_ledger.md` and `manuscript/`.
+- **Restraint examples (replace promotional/sycophantic prose)**:
+  - *Cover Letter — Avoid*: `"We are thrilled to submit our groundbreaking study that proves our novel method dramatically improves accuracy."` → *Use*: `"We submit our manuscript evaluating [method] across [n, m, regime], where it was associated with [exact delta, CI, test] under unconditional pooling, with no evidence of gain in [conditional metric] ([exact value, CI])."`
+  - *Highlights (`<= 85` chars) — Avoid*: `"Novel UQ framework proves pump safety and eliminates hemolysis risk"` → *Use*: `"Conditioned drop-one analysis bounds dispersion; unvalidated without loop data"`
+  - *Rebuttal — Avoid*: `"We wholeheartedly thank the reviewer for this brilliant, insightful comment."` → *Use*: `"Thank you for raising this point."` *(followed immediately by ledger-backed evidence and exact revised text)*
+
 ---
 
 ## Part 2 — Sentence Mechanics & Structure (Concise Prose)

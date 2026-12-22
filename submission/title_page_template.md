@@ -1,5 +1,10 @@
 # Title Page Template
 
+> **Consistency Rules**:
+> - `Manuscript Title` must match `\title{...}` in `manuscript/main.tex` character-for-character (verified by `numeric_consistency.py` and `submission_qa.py`).
+> - Avoid hype adjectives (`novel`, `groundbreaking`, `dramatic`, `robust`, `comprehensive`, `first` without search scope) in both `Manuscript Title` and `Running Title`.
+> - Compute every metric under `Manuscript Metrics` programmatically from the final formatted deliverable (never estimate mentally); `submission_qa.py` cross-checks figure, table, and reference counts against `manuscript/`.
+
 - **Manuscript Title**: 
 - **Running Title / Short Title**: *(check char limit in `journal_guidelines.md`)*
 - **Article Type**: 

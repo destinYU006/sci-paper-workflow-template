@@ -28,7 +28,13 @@ AI_TELLS = [
     r"\btapestry\b",
     r"\bpaves the way\b",
     r"\bgroundbreaking\b",
-    r"\bgame[- ]changing\b",
+    r"\bgame[- ]chang(?:er|ing)\b",
+    r"\bparadigm[- ]shift(?:ing)?\b",
+    r"\bseamlessly\b",
+    r"\bpivotal\s+role\b",
+    r"\bunrivaled\b",
+    r"\b(?:thrilled|delighted|honored)\s+to\s+(?:submit|present)\b",
+    r"\bwholeheartedly\s+thank\b",
     r"\bit is important to note that\b",
     r"\bit should be emphasized that\b",
     r"\bplays a crucial role\b",
@@ -59,8 +65,28 @@ OVERCLAIM_VERBS = [
     r"\bconditional precision\b",
     r"\brecovered laminar scaling\b",
     r"\blacked significance solely from\b",
+    r"\bsuperior\s+accuracy\b",
+    r"\bstate[- ]of[- ]the[- ]art\s+accuracy\b",
     r"\b(?:novel|landmark|remarkable|dramatic(?:ally)?|striking(?:ly)?|revolutioniz(?:e|es|ed|ing)|unprecedented|innovative)\b",
 ]
+
+UNREPLACED_TEMPLATE_RE = re.compile(
+    r"\[(?:Journal Name|Manuscript Title|Date|Article Type[^\]]*|Paragraph \d[^\]]*|Corresponding Author Name)\]"
+)
+DRAFT_TODO_RE = re.compile(
+    r"(TODO_EVIDENCE|(?<!TODO_USER)\bTODO\b|\bTBD\b|\bXXX\b|omitted from the text extract)",
+    re.IGNORECASE,
+)
+USER_TODO_RE = re.compile(r"(?:%\s*)?TODO_USER\b")
+URL_RE = re.compile(r"https?://\S+")
+DOI_RE = re.compile(r"\b10\.\d{4,9}/\S+")
+ISO_DATE_RE = re.compile(r"\b20\d{2}-\d{2}-\d{2}\b")
+ORCID_RE = re.compile(r"\b\d{4}-\d{4}-\d{4}-\d{3}[\dX]\b")
+STRUCT_REF_RE = re.compile(
+    r"\b(?:Section|Sec\.?|Fig\.?|Figure|Table|Tab\.?|Eq\.?|Equation|Step|Round|Item|Comment|Point|Query|Supplement(?:ary)?)\s+\d+(?:\.\d+)*\b",
+    re.IGNORECASE,
+)
+REVIEW_ID_RE = re.compile(r"\b(?:R\d+-\d+|XM-\d+|D-\d+|P\d+|S-\d+)\b")
 
 MARKDOWN_LEAKS = [
     (r"\*\*[^*\n]+\*\*", "markdown_bold"),
@@ -149,18 +175,157 @@ def inspect_bib_hygiene(bib_path: Path) -> tuple[list[dict[str, str]], list[dict
     return corp_warnings, math_infos
 
 
-def inspect_esm_leftovers(manuscript_dir: Path) -> list[dict[str, object]]:
-    """Scan Electronic_Supplementary_Material.md (if present) for draft leftovers."""
+def normalize_title(text: str) -> str:
+    cleaned = re.sub(r"\\[a-zA-Z]+\{([^}]*)\}", r"\1", text)
+    cleaned = re.sub(r"[{}]", "", cleaned)
+    cleaned = re.sub(r"\s+", " ", cleaned).strip()
+    return cleaned
+
+
+def extract_main_tex_title(main_tex: Path) -> str | None:
+    if not main_tex.is_file():
+        return None
+    raw = main_tex.read_text(encoding="utf-8", errors="replace")
+    clean, _ = strip_comments_keep_todo(raw)
+    m = re.search(r"\\title\s*\{", clean)
+    if not m:
+        return None
+    title_raw, _ = _extract_braced_value(clean, m.end() - 1)
+    norm = normalize_title(title_raw)
+    if not norm or norm.lower().startswith("working title:"):
+        return None
+    return norm
+
+
+def _mask_non_scientific_tokens(line: str) -> str:
+    masked = URL_RE.sub(" ", line)
+    masked = DOI_RE.sub(" ", masked)
+    masked = ISO_DATE_RE.sub(" ", masked)
+    masked = ORCID_RE.sub(" ", masked)
+    masked = STRUCT_REF_RE.sub(" ", masked)
+    masked = REVIEW_ID_RE.sub(" ", masked)
+    masked = re.sub(r"(\d),(?=\d{3}\b)", r"\1", masked)
+    return masked
+
+
+def inspect_markdown_deliverables(
+    root: Path,
+    manuscript_dir: Path,
+    ledger_dec_strs: set[str],
+    ledger_dec_vals: list[float],
+    ms_dec_strs: set[str],
+    ms_dec_vals: list[float],
+    main_title: str | None,
+) -> dict[str, object]:
+    """Audit Electronic_Supplementary_Material.md and submission/package/*.md."""
     esm_path = manuscript_dir / "Electronic_Supplementary_Material.md"
-    if not esm_path.is_file():
-        return []
-    hits: list[dict[str, object]] = []
-    pat = re.compile(r"(TODO_EVIDENCE|\bTODO\b|\bTBD\b|\bXXX\b|omitted from the text extract)", re.IGNORECASE)
-    for ln_no, line in enumerate(esm_path.read_text(encoding="utf-8", errors="replace").splitlines(), start=1):
-        m = pat.search(line)
-        if m:
-            hits.append({"file": esm_path.name, "line": ln_no, "match": m.group(0), "text": line.strip()[:160]})
-    return hits
+    pkg_dir = root / "submission" / "package"
+    targets: list[Path] = []
+    if esm_path.is_file():
+        targets.append(esm_path)
+    if pkg_dir.is_dir():
+        targets.extend(sorted(pkg_dir.glob("*.md")))
+
+    esm_issues: list[dict[str, object]] = []
+    pkg_placeholders: list[dict[str, object]] = []
+    user_todos: list[dict[str, object]] = []
+    prose_ai_hits: list[dict[str, object]] = []
+    prose_overclaim_hits: list[dict[str, object]] = []
+    unledgered_decs: dict[str, list[str]] = {}
+    unechoed_decs: dict[str, list[str]] = {}
+    title_mismatches: list[dict[str, str]] = []
+
+    numeric_check_names = {
+        "cover_letter.md",
+        "highlights.md",
+        "graphical_abstract_brief.md",
+        "Electronic_Supplementary_Material.md",
+    }
+    echo_check_names = {"cover_letter.md", "highlights.md", "graphical_abstract_brief.md"}
+
+    for md_path in targets:
+        rel = md_path.relative_to(root).as_posix()
+        name = md_path.name
+        is_esm = md_path == esm_path
+        is_rebuttal = name.lower().startswith("response_to_reviewers")
+        raw_text = md_path.read_text(encoding="utf-8", errors="replace")
+
+        in_fence = False
+        prose_lines: list[tuple[int, str]] = []
+        for ln_no, line in enumerate(raw_text.splitlines(), start=1):
+            stripped = line.strip()
+            if stripped.startswith("```"):
+                in_fence = not in_fence
+                continue
+            if in_fence:
+                continue
+            # Check placeholders everywhere outside code fences (except reviewer blockquotes)
+            if is_rebuttal and stripped.startswith(">"):
+                continue
+
+            if USER_TODO_RE.search(line):
+                user_todos.append({"file": rel, "line": ln_no, "text": stripped[:160]})
+
+            line_wo_user_todo = USER_TODO_RE.sub("", line)
+            dm = DRAFT_TODO_RE.search(line_wo_user_todo)
+            if dm:
+                item = {"file": rel, "line": ln_no, "match": dm.group(0), "text": stripped[:160]}
+                if is_esm:
+                    esm_issues.append(item)
+                else:
+                    pkg_placeholders.append(item)
+            um = UNREPLACED_TEMPLATE_RE.search(line)
+            if um and not is_esm:
+                pkg_placeholders.append({"file": rel, "line": ln_no, "match": um.group(0), "text": stripped[:160]})
+
+            # Skip markdown headings/HTML comments/blockquotes for prose checks if rebuttal
+            if stripped.startswith("<!--") or stripped.startswith(">"):
+                continue
+            prose_lines.append((ln_no, line))
+
+        for ln_no, line in prose_lines:
+            # Skip markdown table separator rows
+            if re.match(r"^\s*\|[\s:|-]+\|\s*$", line):
+                continue
+            for pat in AI_TELLS:
+                if re.search(pat, line, flags=re.IGNORECASE):
+                    prose_ai_hits.append({"file": rel, "line": ln_no, "pattern": pat, "text": line.strip()[:160]})
+            for pat in OVERCLAIM_VERBS:
+                if re.search(pat, line, flags=re.IGNORECASE):
+                    prose_overclaim_hits.append({"file": rel, "line": ln_no, "pattern": pat, "text": line.strip()[:160]})
+
+            if name in numeric_check_names or is_rebuttal:
+                masked = _mask_non_scientific_tokens(line)
+                for num in extract_decimals(masked):
+                    matched_l, _ = decimal_matches_ledger(num, ledger_dec_strs, ledger_dec_vals)
+                    if not matched_l:
+                        unledgered_decs.setdefault(num, []).append(rel)
+                    if name in echo_check_names:
+                        matched_m, _ = decimal_matches_ledger(num, ms_dec_strs, ms_dec_vals)
+                        if not matched_m:
+                            unechoed_decs.setdefault(num, []).append(rel)
+
+        # Title parity check on cover_letter.md and title_page.md
+        if main_title and name in {"cover_letter.md", "title_page.md"}:
+            norm_doc = re.sub(r"\s+", " ", raw_text).lower()
+            if main_title.lower() not in norm_doc:
+                title_mismatches.append({
+                    "file": rel,
+                    "expected_title": main_title,
+                    "reason": "Main manuscript \\title{...} not found verbatim (case-insensitive whitespace-normalized).",
+                })
+
+    return {
+        "files_scanned": [p.relative_to(root).as_posix() for p in targets],
+        "esm_issues": esm_issues,
+        "submission_placeholders": pkg_placeholders,
+        "user_todos": user_todos,
+        "submission_ai_hits": prose_ai_hits,
+        "submission_overclaim_hits": prose_overclaim_hits,
+        "submission_unledgered_decimals": {k: sorted(set(v)) for k, v in sorted(unledgered_decs.items())},
+        "submission_unechoed_decimals": {k: sorted(set(v)) for k, v in sorted(unechoed_decs.items())},
+        "title_mismatches": title_mismatches,
+    }
 
 
 def extract_decimals(text: str) -> list[str]:
@@ -243,9 +408,10 @@ def resolve_figure_path(raw_name: str, tex_file: Path, manuscript_dir: Path) -> 
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Enhanced audit for SCI manuscript consistency.")
+    parser = argparse.ArgumentParser(description="Enhanced audit for SCI manuscript & submission package consistency.")
     parser.add_argument("--root", default=".", help="Project root directory.")
     parser.add_argument("--json", dest="json_out", help="Optional path to write JSON report.")
+    parser.add_argument("--strict-user-todos", action="store_true", help="Treat remaining TODO_USER markers as hard failures.")
     args = parser.parse_args()
 
     root = Path(args.root).resolve()
@@ -278,6 +444,8 @@ def main() -> int:
     abstract_decimals: set[str] = set()
     results_conclusion_decimals: set[str] = set()
     results_conclusion_vals: list[float] = []
+    manuscript_decimals: set[str] = set()
+    manuscript_vals: list[float] = []
 
     for tf in tex_files:
         rel = tf.relative_to(root).as_posix()
@@ -384,6 +552,11 @@ def main() -> int:
                     pass
 
         for num in file_decimals:
+            manuscript_decimals.add(num)
+            try:
+                manuscript_vals.append(float(num))
+            except ValueError:
+                pass
             matched, mode = decimal_matches_ledger(num, ledger_dec_strs, ledger_dec_vals)
             if not matched:
                 unledgered_decimals.setdefault(num, []).append(rel)
@@ -426,7 +599,26 @@ def main() -> int:
     broken_refs = [{"file": f, "line": ln, "ref": r} for f, ln, r in refs if r not in labels]
     mixed_units = {fam: sorted(found) for fam, found in unit_hits.items() if len(found) > 1}
     bib_hygiene_issues, bib_math_fields = inspect_bib_hygiene(bib_path)
-    esm_issues = inspect_esm_leftovers(manuscript_dir)
+    esm_path = manuscript_dir / "Electronic_Supplementary_Material.md"
+    if esm_path.is_file():
+        esm_decs = extract_decimals(_mask_non_scientific_tokens(esm_path.read_text(encoding="utf-8", errors="replace")))
+        manuscript_decimals.update(esm_decs)
+        for s in esm_decs:
+            try:
+                manuscript_vals.append(float(s))
+            except ValueError:
+                pass
+    main_title = extract_main_tex_title(manuscript_dir / "main.tex")
+    md_audit = inspect_markdown_deliverables(
+        root,
+        manuscript_dir,
+        ledger_dec_strs,
+        ledger_dec_vals,
+        manuscript_decimals,
+        manuscript_vals,
+        main_title,
+    )
+    esm_issues = md_audit["esm_issues"]
 
     report = {
         "files_scanned": [tf.relative_to(root).as_posix() for tf in tex_files],
@@ -437,6 +629,7 @@ def main() -> int:
         "bib_hygiene_issues": bib_hygiene_issues,
         "bib_math_fields": bib_math_fields,
         "esm_issues": esm_issues,
+        "submission_audit": md_audit,
         "citation_contexts": citation_contexts,
         "broken_refs": broken_refs,
         "missing_figures": missing_figures,
@@ -499,6 +692,54 @@ def main() -> int:
         print(f"[FAIL] ESM draft leftovers ({len(esm_issues)}):")
         for item in esm_issues:
             print(f"  - {item['file']}:{item['line']} [{item['match']}] -> {item['text']}")
+
+    pkg_placeholders = md_audit["submission_placeholders"]
+    if pkg_placeholders:
+        hard_failures += len(pkg_placeholders)
+        print(f"[FAIL] Submission package unresolved placeholders ({len(pkg_placeholders)}):")
+        for item in pkg_placeholders:
+            print(f"  - {item['file']}:{item['line']} [{item['match']}] -> {item['text']}")
+
+    title_mismatches = md_audit["title_mismatches"]
+    if title_mismatches:
+        hard_failures += len(title_mismatches)
+        print(f"[FAIL] Submission package title mismatch vs main.tex ({len(title_mismatches)}):")
+        for item in title_mismatches:
+            print(f"  - {item['file']}: expected '{item['expected_title']}'")
+
+    sub_ai = md_audit["submission_ai_hits"]
+    if sub_ai:
+        print(f"[WARN] Submission/ESM AI-tell phrasing hits ({len(sub_ai)}):")
+        for item in sub_ai:
+            print(f"  - {item['file']}:{item['line']} -> {item['text']}")
+
+    sub_oc = md_audit["submission_overclaim_hits"]
+    if sub_oc:
+        print(f"[WARN] Submission/ESM over-claim verb hits ({len(sub_oc)}):")
+        for item in sub_oc:
+            print(f"  - {item['file']}:{item['line']} -> {item['text']}")
+
+    sub_unled = md_audit["submission_unledgered_decimals"]
+    if sub_unled:
+        print(f"[WARN] Submission/ESM decimals NOT matching data_ledger.md ({len(sub_unled)}):")
+        for num, files in sub_unled.items():
+            print(f"  - {num} ({', '.join(files)})")
+
+    sub_unecho = md_audit["submission_unechoed_decimals"]
+    if sub_unecho:
+        print(f"[WARN] Cover/Highlights/GA decimals NOT echoed in manuscript/ ({len(sub_unecho)}):")
+        for num, files in sub_unecho.items():
+            print(f"  - {num} ({', '.join(files)})")
+
+    user_todos = md_audit["user_todos"]
+    if user_todos:
+        if args.strict_user_todos:
+            hard_failures += len(user_todos)
+            print(f"[FAIL] Remaining TODO_USER markers ({len(user_todos)}):")
+        else:
+            print(f"[INFO] Remaining TODO_USER markers ({len(user_todos)}; pass --strict-user-todos before final upload):")
+        for item in user_todos:
+            print(f"  - {item['file']}:{item['line']} -> {item['text']}")
 
     if markdown_leaks:
         hard_failures += len(markdown_leaks)
