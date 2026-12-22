@@ -1,9 +1,9 @@
 # Third-Party Skills Manifest
 
-This template bundles selected sub-skills from the open-source repositories below under .agents/skills/.
-Full license texts and notices are preserved under .agents/third_party_licenses/.
+This template bundles selected sub-skills from the open-source repositories below under `.agents/skills/`.
+Full license texts and notices are preserved under `.agents/third_party_licenses/`.
 
-> **License Note**: Imbad0202/academic-research-skills (cademic-paper, cademic-paper-reviewer, deep-research, and shared/) is licensed under **CC-BY-NC 4.0** (non-commercial academic/personal use with attribution). All other bundled third-party repositories are **MIT** licensed.
+> **License Note**: `Imbad0202/academic-research-skills` (`academic-paper`, `academic-paper-reviewer`, `deep-research`, and `shared/`) is licensed under **CC-BY-NC 4.0** (non-commercial academic/personal use with attribution). `lilingm963/scifig-ai-scientific-figure-skill` code and docs are **MIT** licensed (external online SciFig platform templates and media retain their own terms). All other bundled third-party repositories are **MIT** licensed.
 
 | Skill Folder | Upstream Repository | Commit | License |
 | :--- | :--- | :--- | :--- |
@@ -43,6 +43,9 @@ Full license texts and notices are preserved under .agents/third_party_licenses/
 | sciwrite-manuscript | dvdsosa/scientific-writing-skills | 2eb42c9 | MIT |
 | sciwrite-prose | dvdsosa/scientific-writing-skills | 2eb42c9 | MIT |
 | sciwrite-publish | dvdsosa/scientific-writing-skills | 2eb42c9 | MIT |
+| scipilot-figure-skill | Haojae/scipilot-figure-skill | 43098dd | MIT |
+| scientific-visualization | davila7/claude-code-templates | ab51299 | MIT |
+| scifig-scientific-figure | lilingm963/scifig-ai-scientific-figure-skill | b9173ad | MIT |
 
 ## Support Directory
-- .agents/skills/shared/ — protocol reference files required by cademic-paper and cademic-paper-reviewer (Imbad0202/academic-research-skills @ 1d38b81, CC-BY-NC 4.0).
+- `.agents/skills/shared/` — protocol reference files required by `academic-paper` and `academic-paper-reviewer` (`Imbad0202/academic-research-skills` @ `1d38b81`, CC-BY-NC 4.0).

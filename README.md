@@ -54,7 +54,19 @@
 
 ---
 
-## 已集成的第三方开源 Skill（共 46 个 = 10 个自建/整合 + 36 个开源精选）
+## 科研选图、成图与流程图按需协同指南
+
+项目按“**定量数据图 → 样式/色板库 → 概念流程图 → 配套三线表**”分工集成绘图技能，严格遵循禁编造数据铁律（所有真实定量图均须由真实求解器/Python/MATLAB 输出生成）：
+
+- **定量数据选图、避坑与出版级成图（主入口 `scipilot-figure-skill`，按需联用 `scientific-visualization`）**：
+  > “请按 `scipilot-figure-skill` 剖析 `inputs/data/xxx.csv`（`profile_data.py`），结合我要论证的结论推荐图型与 1–2 个备选，主动拦截科研作图错误；确认后按需调用 `scientific-visualization` 的期刊 `.mplstyle`/Okabe-Ito 色板绘制并导出至 `manuscript/figures/`，完成 `visual_qa.py` + 读图复核 + 灰度预览 + `check_figure.py --strict` 自检。”
+- **方法流程图、V&V 总体框架图、物理机理图与图文摘要（按需 `scifig-scientific-figure`）**：
+  > “请按 `scifig-scientific-figure` 的结构化指南帮我规划 `02_methods.tex` 的 CFD-UQ-实验双轨验证框架图（模块层级、箭头语义、锁定符号与单位），优先输出可编辑矢量方案（TikZ / Mermaid / SVG）或结构化生图提示词；如使用 AI 生图草稿制作非数据概念图，请记录到 `logs/writing_log.md` 以供 Stage 7 AI 披露。”
+- **“主图 + 配套精确数值三线表”组合**：按需联用 `publication-chart-skill`（`pubtab`）生成 LaTeX `booktabs` 表格。
+
+---
+
+## 已集成的第三方开源 Skill（共 49 个 = 10 个自建/整合 + 39 个开源精选）
 
 全部已直接放进本项目的 `.agents/skills/`（按需加载，不撑爆上下文），完整来源、commit 与开源协议见 [THIRD_PARTY_SKILLS.md](THIRD_PARTY_SKILLS.md)：
 
@@ -64,6 +76,9 @@
 * **Imbad0202/academic-research-skills**（**CC-BY-NC 4.0，非商用学术**，3 个 + `shared/`）：`academic-paper`、`academic-paper-reviewer`、`deep-research`
 * **Galaxy-Dawn/claude-scholar**（MIT，10 个）：`nature-writing`、`nature-polishing`、`nature-response`、`citation-verification`、`paper-self-review`、`review-response`、`writing-anti-ai`、`latex-conference-template-organizer`、`publication-chart-skill`、`results-analysis`
 * **dvdsosa/scientific-writing-skills**（MIT，3 个，含 `prose_audit.py` 等脚本）：`sciwrite-manuscript`、`sciwrite-prose`、`sciwrite-publish`
+* **Haojae/scipilot-figure-skill**（MIT，1 个，含 `profile_data.py`、`visual_qa.py`、`check_figure.py` 等 6 个脚本）：`scipilot-figure-skill`
+* **davila7/claude-code-templates**（MIT，1 个，含期刊 `.mplstyle` 与色盲安全色板库）：`scientific-visualization`
+* **lilingm963/scifig-ai-scientific-figure-skill**（MIT，1 个，流程图/框架图/机理图/图文摘要结构化与提示词生成）：`scifig-scientific-figure`
 
 ---
 

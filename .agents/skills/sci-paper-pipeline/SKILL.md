@@ -39,7 +39,10 @@ Follow these stages in order. Do not skip gates. Log every stage in `logs/writin
    - IMRaD outline (`Abstract`, `Introduction`, `Methods & V&V/UQ`, `Results`, `Discussion`, `Conclusion`, explicit `Limitations`)
 2. Activate `cfd-uq-hemolysis` to verify whether equations, units, statistical tests, UQ propagation, and hemolysis metrics (e.g., ASTM F1841 NIH/MIH) are sound. Run Python scripts in `scripts/` to recompute derived statistics/UQ metrics whenever raw data is available — never rely on mental math.
 3. **Pre-Drafting Methodological Stress-Test** (before writing prose!): verify (a) counterfactual denominator/threshold controls & cross-case covariance if using ratio or re-thresholded metrics, (b) formal paired interaction/DiD tests for any comparative claim, (c) unified multiplicity families across parallel specs (e.g., RI & RS) + Master Cohort/`n`/`m`/multiplicity Table (`Table 1`), (d) leak-free nested CV if comparing reduced models, (e) design-conditioned drop-one attribution instead of axiom-violating subset-refitted Shapley, and (f) direct vs total effects for endogenous post-solution mediators/colliders.
-4. Update `extracted/data_ledger.md` with verified computed metrics and log decisions in `logs/writing_log.md`.
+4. **Figure & Table Artifact Planning**: Inside the Claim-Evidence matrix, plan every visual artifact before drafting prose:
+   - For quantitative claims, run **`scipilot-figure-skill`** (`profile_data.py` + `chart_selection.md`) to select the right chart family vs a companion table (`publication-chart-skill`), actively intercepting plotting pitfalls (e.g., `n<10` mean bars, dual Y-axes, `jet`/rainbow maps) and locking uncertainty basis (`SD`/`SEM`/`95% CI`), `n`/`m`, and axis scales.
+   - For method pipelines, V&V frameworks, or mechanism schematics, structure module topology and arrow semantics on demand via **`scifig-scientific-figure`** (zero synthetic data curves).
+5. Update `extracted/data_ledger.md` with verified computed metrics and log decisions in `logs/writing_log.md`.
 
 ## Stage 3 — Logged Section Drafting (Evidence-First Order)
 1. Draft `manuscript/sections/` in this order so narrative never outruns evidence (apply **`evidence-calibrated-writing`** — evidence-strength accuracy always overrides aggressive brevity):
@@ -50,7 +53,8 @@ Follow these stages in order. Do not skip gates. Log every stage in `logs/writin
    5. `00_abstract.tex` and `05_conclusion.tex` (strictly consistent with Results)
 2. Keep every number bound to `extracted/data_ledger.md` and every `\cite{...}` key present in `inputs/literature/references.bib`.
 3. Insert `% TODO_EVIDENCE: ...` wherever evidence is missing instead of guessing.
-4. Record drafting choices, word counts, and open markers in `logs/writing_log.md`.
+4. For every figure saved to `manuscript/figures/`, complete the closed-loop visual & file QA gate via **`scipilot-figure-skill`** (`visual_qa.py` layout/glyph audit + `read_file` multimodal PNG inspection + grayscale check + `check_figure.py --strict` for `>= 300 DPI`, vector/Type-42 fonts, zero JPEG data plots; optionally paired with **`scientific-visualization`** `.mplstyle`/palettes), and remove temporary `_preview.png` / `_grayscale.png` drafts afterward. Log any AI-generated conceptual schematic draft (`scifig-scientific-figure`) inside `logs/writing_log.md`.
+5. Record drafting choices, word counts, and open markers in `logs/writing_log.md`.
 
 ## Stage 4 — Independent Red-Team Audit (`red-team-reviewer`)
 1. Enforce **write–review separation**:
@@ -90,5 +94,5 @@ Follow these stages in order. Do not skip gates. Log every stage in `logs/writin
    - **7A**: Search online and recommend 5–8 suitable **free (no-APC: subscription / hybrid non-OA / diamond OA)** SCI/SCIE journals matched to the manuscript; save to `submission/journal_shortlist.md` (explicitly noting any hidden page/color charges). **HARD STOP and wait for the user to choose one.**
    - **7B**: Once chosen, verify that journal's **official** Author Guidelines, LaTeX/Word template, and AI-use policy online (mark unclear items `UNVERIFIED — confirm on portal`); record in `submission/journal_guidelines.md`.
    - **7C**: Back up `manuscript/` to `submission/backup_pre_format/`, then reformat `manuscript/` strictly to the journal spec (plus blinded copy if double-blind; `.docx` via `pandoc` if Word is required).
-   - **7D**: Prepare all submission materials in `submission/package/` (`cover_letter.md`, `title_page.md`, `highlights.md`, `declarations.md`, `suggested_reviewers.md` placeholders only, `graphical_abstract_brief.md` if needed, `SUBMISSION_CHECKLIST.md`).
+   - **7D**: Prepare all submission materials in `submission/package/` (`cover_letter.md`, `title_page.md`, `highlights.md`, `declarations.md`, `suggested_reviewers.md` placeholders only, `graphical_abstract_brief.md` structured on demand via **`scifig-scientific-figure`** if needed, `SUBMISSION_CHECKLIST.md`).
    - **7E**: Re-run `python .agents/skills/numeric-audit/scripts/numeric_consistency.py` AND run `python .agents/skills/numeric-audit/scripts/submission_qa.py --root .` (pass `--forbid-terms` if double-blind or supplying an anonymized backup!) to verify zero unintended numeric/equation/citation loss vs `submission/backup_pre_format/`, zero post-export `.docx`/`.bbl`/`.pdf`/`.zip` defects, valid Abstract/body/Highlights word & character counts, and log completion in `logs/writing_log.md`.
