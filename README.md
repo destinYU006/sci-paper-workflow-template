@@ -64,3 +64,18 @@
 * **Imbad0202/academic-research-skills**（**CC-BY-NC 4.0，非商用学术**，3 个 + `shared/`）：`academic-paper`、`academic-paper-reviewer`、`deep-research`
 * **Galaxy-Dawn/claude-scholar**（MIT，10 个）：`nature-writing`、`nature-polishing`、`nature-response`、`citation-verification`、`paper-self-review`、`review-response`、`writing-anti-ai`、`latex-conference-template-organizer`、`publication-chart-skill`、`results-analysis`
 * **dvdsosa/scientific-writing-skills**（MIT，3 个，含 `prose_audit.py` 等脚本）：`sciwrite-manuscript`、`sciwrite-prose`、`sciwrite-publish`
+
+---
+
+## 旧版本无损升级（如从 `v1.2.0` 升级到最新版）
+
+已内置 [scripts/upgrade_template.py](scripts/upgrade_template.py)：只更新 `.agents/skills/`、规则与模板，**自动备份旧引擎并严禁覆盖** `inputs/`、`extracted/`、`manuscript/`、`logs/`、你的自定义脚本和历史 `review_round_*` / `response_round_*`；若 `GEMINI.md` 或 `reviews/CROSS_MODEL_PROMPT.md` 在 Git 中有本地修改，会旁置生成 `.new.md` 提醒合并，绝不直接覆盖。
+
+```powershell
+# 在线一键从 GitHub 升级旧论文项目（建议先加 --dry-run 预览）
+python scripts/upgrade_template.py --target "C:\path\to\old-paper" --from-github --dry-run
+python scripts/upgrade_template.py --target "C:\path\to\old-paper" --from-github
+
+# 或离线用下载好的 sci-paper-workflow-template.zip 升级
+python scripts/upgrade_template.py --target "C:\path\to\old-paper" --from-zip "C:\path\to\sci-paper-workflow-template.zip"
+```
