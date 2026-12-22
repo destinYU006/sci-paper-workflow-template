@@ -64,12 +64,16 @@ Follow these stages in order. Do not skip gates. Log every stage in `logs/writin
    - Simulated Verdict
 3. Log audit completion in `logs/writing_log.md`.
 
-## Stage 5 — Triage, Revise & Re-Verify Loop
-1. Split findings in `reviews/review_round_N.md`:
+## Stage 5 — Triage, Revise & Anti-Regression Loop
+1. **Snapshot before editing**: Ensure a clean Git commit exists (`git add -A && git commit -m "pre-round-N"`, initializing Git if needed; if Git is unavailable, copy `manuscript/` to `reviews/snapshots/round_N-1/`).
+2. **Load prior constraints**: Read `reviews/locked_decisions.md` and all existing `reviews/response_round_*.md` from Rounds $1 \dots N-1$.
+3. **Triage & conflict gate**: Split findings in `reviews/review_round_N.md`:
    - **Needs Real Data / CFD / Lab Run**: stop and report to the user; do NOT fabricate prose fixes.
-   - **Knowledge / Logic / Clarity Edit**: revise `manuscript/sections/` directly.
-2. Document every item and exact file/line changed in `reviews/response_round_N.md`.
-3. Re-run Stage 4 (fresh reviewer) until `Fatal = 0` and `Major = 0` (typically 2–3 rounds max).
+   - **Conflicts with a `LOCKED` decision** from an earlier round: **stop and present the conflict** (`Round X vs Round Y`) to the user before editing.
+   - **Knowledge / Logic / Clarity Edit**: apply targeted edits (`edit_file`) to `manuscript/sections/` directly, preserving all prior `LOCKED` fixes.
+4. **Record & lock**: Document every item and exact file/line changed in `reviews/response_round_N.md`, and append newly settled scientific/structural/terminology rules to `reviews/locked_decisions.md`.
+5. **Anti-regression check & snapshot**: Run `python .agents/skills/numeric-audit/scripts/numeric_consistency.py`, inspect `git diff` against the pre-round snapshot to confirm zero unintended regressions of earlier fixes, and commit `"post-round-N"`.
+6. Re-run Stage 4 (fresh reviewer) until `Fatal = 0` and `Major = 0` (typically 2–3 rounds max).
 
 ## Stage 6 — Humanization & Final Regression Gate (`academic-humanizer-gate` + `numeric-audit`)
 1. Activate `academic-humanizer-gate` to remove AI-tell phrasing and calibrate verb strength to evidence while leaving numbers, equations, and citation keys untouched.

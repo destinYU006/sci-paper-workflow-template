@@ -42,3 +42,10 @@ You are operating inside a self-contained, reusable English SCI paper project. F
 - Never guess journal APC/fee models, word/page limits, citation styles, figure DPI requirements, or AI-disclosure rules from memory — verify live online against the journal's official website and record URLs + verification date in `submission/journal_shortlist.md` and `submission/journal_guidelines.md`.
 - Always stop and wait for the user to choose a target journal before reformatting `manuscript/` or generating final submission files.
 - Always back up `manuscript/` to `submission/backup_pre_format/` before reformatting, and never invent author emails, funding numbers, ethics IDs, or suggested reviewers (use `% TODO_USER` placeholders).
+
+## 7. Multi-Round Continuity & Anti-Regression
+- Every revision round ($N \ge 1$) MUST build incrementally on the existing `manuscript/` files via targeted edits (`edit_file`), never by regenerating sections from scratch in chat memory.
+- Before applying Round $N$ edits, take a **Git snapshot** (`git init` if not yet initialized, then `git add -A && git commit -m "pre-round-N"` — or copy `manuscript/` to `reviews/snapshots/round_N-1/` if Git is unavailable).
+- Always read `reviews/locked_decisions.md` and all prior `reviews/response_round_*.md` before revising. Never silently undo a `LOCKED` fix from an earlier round.
+- If a new Round $N$ review comment conflicts with a `LOCKED` decision from Round $1 \dots N-1$, **stop and ask the user** to decide before editing.
+- After Round $N$ edits pass `numeric_consistency.py`, append newly settled rules to `reviews/locked_decisions.md`, inspect `git diff` against the pre-round snapshot to confirm no prior fixes regressed, and commit `"post-round-N"`.

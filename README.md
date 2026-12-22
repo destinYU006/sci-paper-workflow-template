@@ -26,7 +26,7 @@
 - `extracted/`：AI 自动提取生成的可审计账本（`data_ledger.md`、`lit_matrix.md`、`novelty_matrix.md`、`evidence_gaps.md`）
 - `logs/writing_log.md`：**写作过程留痕日志**（每一轮提取、撰稿、审核、修改都会记录）
 - `manuscript/`：英文 SCI LaTeX 文稿（`main.tex`、`sections/`、`figures/`）
-- `reviews/`：每一轮审稿报告、逐条修回记录与跨模型交叉审稿提示词（`CROSS_MODEL_PROMPT.md`）
+- `reviews/`：每一轮审稿报告、逐条修回记录、跨轮次已锁定约束（`locked_decisions.md`）与跨模型交叉审稿提示词（`CROSS_MODEL_PROMPT.md`）
 - `submission/`：Stage 7 选刊与投稿材料包（`journal_shortlist.md`、`journal_guidelines.md`、`SUBMISSION_CHECKLIST.md`、各类材料模板；运行时生成 `backup_pre_format/` 与 `package/`）
 - `scripts/`：本篇论文的数据统计 / UQ 复算脚本
 
@@ -40,8 +40,8 @@
 3. **独立红队审核（Stage 4，写审分离）**：
    > “请**启动一个全新的独立审稿子代理**（不要继承当前写作上下文），按 `red-team-reviewer` + `cfd-uq-hemolysis` + `numeric-audit` 全面核验 `manuscript/`，重点找出**知识上的不合理**和**逻辑上的不合理**，列出**好的地方、不足的地方（Fatal/Major/Minor）和具体改进方案**，保存为 `reviews/review_round_1.md`。”
    *（也可以直接**新开一个对话**发送同样的审稿指令，隔离更彻底。）*
-4. **按方案修改并复核（Stage 5）**：
-   > “按 `reviews/review_round_1.md` 修改文稿：需要我回真实 CFD/实验补算的项停下来列清单给我，其余文稿内问题直接改并写入 `reviews/response_round_1.md`。”
+4. **按方案修改并复核（Stage 5，含跨轮次防回退）**：
+   > “按 `reviews/review_round_1.md` 修改文稿：修改前先打 Git 快照并读取 `reviews/locked_decisions.md` 与历史 `response_round_*.md`（如有冲突先问我）；需要我回真实 CFD/实验补算的项停下来列清单给我，其余直接改并写入 `reviews/response_round_1.md` 与 `locked_decisions.md`，改完核对 `git diff` 并提交。”
    *（改完后再跑一次第 3 步，直到 `Fatal = 0` 且 `Major = 0`。）*
 5. **去 AI 味 + 回归校验定稿（Stage 6）**：
    > “按 `academic-humanizer-gate` 对 `manuscript/` 去 AI 味并校准动词强度，完成后运行 `numeric_consistency.py` 并对比改动，确认数字、公式、图表和引用键零误改。”

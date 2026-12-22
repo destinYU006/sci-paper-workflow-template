@@ -48,6 +48,7 @@ Activate **`evidence-calibrated-writing`** and check:
 - **Claim–Evidence Verb Ladder**: flag banned words (`proves`, `eradicates`, `conclusively shows`, `highly significant`, `trend toward significance`, `p=0.000`, `novel`, `landmark`, `dramatic`, `striking`, `revolutionizes`, `conditional precision`, `recovered laminar scaling`, `lacked significance solely from`) and stacked hedges (`may possibly perhaps`).
 - **Novelty vs Competing Work**: cross-check `extracted/novelty_matrix.md` — prefer non-disparaging `"extending [prior benchmark]"` framing.
 - **Anti-Hedging Check**: flag attempts to hide missing mandatory validation behind vague Limitations prose instead of recommending a real run.
+- **Multi-Round Anti-Regression Check**: if `reviews/locked_decisions.md` or prior `reviews/response_round_*.md` exist, verify that previously settled `LOCKED` rules and `Fatal`/`Major` fixes have NOT been undone or contradicted in the current draft.
 
 ### Track E — Visual Figure Digitization & Post-Export Deliverable Audit (`P10`)
 1. **Visual Figure Check**: Open actual image/PDF files in `manuscript/figures/` (via `read_file`) and check axis labels, units, peak locations, legends (`n`/`m`), bar totals, labeled outlier IDs, log-scale whiskers, unplotted series omissions, and marginal-CI overlap vs paired-$\Delta$ caption notes.
