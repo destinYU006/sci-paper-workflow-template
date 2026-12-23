@@ -23,6 +23,17 @@ Verify references and supported claims in scientific manuscripts. Default operat
 - Bibliography: `inputs/literature/references.bib`
 - Local extraction notes: `extracted/lit_matrix.md`
 - Rendered PDF: compiled from `manuscript/main.tex` (e.g., via `tectonic main.tex` or `latexmk -pdf main.tex`)
+- Rate-limited helper script (stdlib-only): `.agents/skills/reference-checking/scripts/verify_bib_api.py`
+  ```powershell
+  # Local BibTeX hygiene & consistency check (no network)
+  python .agents/skills/reference-checking/scripts/verify_bib_api.py --bib inputs/literature/references.bib --offline
+
+  # Pass 2 live rate-limited verification (CrossRef/OpenAlex/Semantic Scholar/DBLP)
+  python .agents/skills/reference-checking/scripts/verify_bib_api.py --bib inputs/literature/references.bib --json reviews/bib_verify.json --md reviews/bib_verify.md
+
+  # Stage 1.5 candidate discovery (NEVER mutates references.bib)
+  python .agents/skills/reference-checking/scripts/verify_bib_api.py --from-outline extracted/outline_plan.json --out-md extracted/candidate_refs.md --out-bib extracted/candidate_refs.bib
+  ```
 
 ## Setup & Fallbacks
 Use available web/database lookup skills (`citation-management`, `citation-verification`, `literature-review`, or direct public HTTP APIs):

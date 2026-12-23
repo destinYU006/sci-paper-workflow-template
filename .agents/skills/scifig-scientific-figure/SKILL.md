@@ -87,11 +87,14 @@ Pick the available backend, in this priority order:
 
 Generate **one figure at a time** so structure, labels, and style can be confirmed before moving on. Save working drafts outside `manuscript/figures/` (or clean unused drafts after review), and place only approved final figures in `manuscript/figures/`.
 
-### 4. Iterate
+### 4. Iterate with the VLM Visual Critic Loop (Max 3 Rounds)
 
-Confirm structure → labels → style with the user, then refine the prompt and
-regenerate. For black-and-white print, check grayscale readability; for accessibility,
-consider color-vision-deficiency safety.
+Read `references/visual_critic_rubric.md` before accepting any generated conceptual figure or Graphical Abstract draft:
+
+1. **Inspect actual rendered image** (via `read_file`) plus a grayscale preview and score all 6 rubric dimensions (`C1`–`C6`: `PASS / PARTIAL / FAIL`): Topology, Symbol/Terminology Parity (`02_methods.tex` & `locked_decisions.md`), Typography/Overlap, Arrow Semantics, Colorblind/Grayscale Survival, and Zero Synthetic Data.
+2. **Targeted defect-only revision (Rounds 2–3)**: Use `build_figure_prompt.py --revise-from "<defects>" --critic-checklist` to fix only failing criteria while preserving passing layout and locked terms.
+3. **Score-gated halt-and-revert**: Keep a regenerated draft only when total score improves or ties with **zero regressions** on previously `PASS` criteria; otherwise revert to the best prior draft.
+4. **Route A escalation**: If a raster generator misspells locked symbols or labels (`C2`/`C3` = `FAIL`) **twice in a row**, stop regenerating raster drafts and switch to Route A editable vector (TikZ / Mermaid / SVG / Draw.io) or SciFig Vector Canvas.
 
 ## Handoff to the SciFig platform
 

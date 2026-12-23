@@ -13,9 +13,10 @@ description: >-
 Turn raw user-supplied materials into auditable, citation-linked project ledgers without inventing missing information.
 
 ## Inputs to Inspect
-1. `inputs/idea.md` — user's core idea, goals, target journal.
-2. `inputs/data/` — CSV, Excel (`.xlsx`), solver logs, JSON/TXT summaries, tables, scripts, plot notes.
-3. `inputs/literature/` — PDFs, markdown notes, standards excerpts, `references.bib`.
+1. `inputs/raw_notes/` — optional messy/unconstrained raw materials (solver stdout logs, rough notes, scraps, donor logs). **Read-only**: never delete or overwrite; triage extractable scope into `inputs/idea.md`, metrics into `extracted/data_ledger.md`, unknowns into `extracted/evidence_gaps.md`, and search queries into `extracted/outline_plan.json` (keeping `"status": "template"` until Stage 2).
+2. `inputs/idea.md` — user's core idea, goals, target journal.
+3. `inputs/data/` — CSV, Excel (`.xlsx`), solver logs, JSON/TXT summaries, tables, scripts, plot notes.
+4. `inputs/literature/` — PDFs, markdown notes, standards excerpts, `references.bib`.
 
 ## Extraction Procedure
 1. Inventory every file found in `inputs/` (name, type, size, brief content summary). For large spreadsheets or PDFs, inspect carefully and note which sheets/pages were read.
@@ -28,7 +29,8 @@ Turn raw user-supplied materials into auditable, citation-linked project ledgers
    - Flag any BibTeX key that lacks full-text confirmation (`metadata-only`).
 4. Populate `extracted/evidence_gaps.md`:
    - List everything needed for a strong SCI paper in CFD/UQ/hemolysis that is NOT present in `inputs/` (e.g., missing grid convergence study, missing donor hematocrit, missing validation benchmark, missing uncertainty intervals, unsupported claim).
-5. Append an extraction summary (files scanned, IDs created, gaps flagged) to `logs/writing_log.md`.
+5. Scaffold `literature_search_directions` and section notes inside `extracted/outline_plan.json` if raw notes name target topics or references (keep `"status": "template"` until Stage 2 populates IDs/labels and flips it to `"active"`).
+6. Append an extraction summary (files scanned, IDs created, gaps flagged) to `logs/writing_log.md`.
 
 ## Validation
 - Every number in `extracted/data_ledger.md` has a traceable source path.

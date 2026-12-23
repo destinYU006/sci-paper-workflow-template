@@ -44,8 +44,14 @@ ALWAYS_UPDATE_FILES = (
     "reviews/REVIEW_TEMPLATE.md",
     "reviews/RESPONSE_TEMPLATE.md",
     "scripts/upgrade_template.py",
+    "benchmark/README.md",
+    "benchmark/run_benchmark.py",
 )
-ADD_IF_MISSING_FILES = ("reviews/locked_decisions.md",)
+ADD_IF_MISSING_FILES = (
+    "reviews/locked_decisions.md",
+    "extracted/outline_plan.json",
+    "inputs/raw_notes/README.md",
+)
 
 
 def is_git_modified(repo_root: Path, rel_path: str) -> bool:

@@ -1,0 +1,64 @@
+{
+  "schema_version": "1.0",
+  "status": "template",
+  "working_title": "",
+  "research_question": "",
+  "sections": [
+    {
+      "file": "manuscript/sections/02_methods.tex",
+      "goal": "Describe CFD/experimental setup, V&V, UQ framework, and statistical design.",
+      "required_ledger_ids": [],
+      "required_citations": [],
+      "planned_figures": [],
+      "planned_tables": [],
+      "writing_constraints": []
+    },
+    {
+      "file": "manuscript/sections/03_results.tex",
+      "goal": "Report quantitative results with uncertainty bounds and zero over-claiming.",
+      "required_ledger_ids": [],
+      "required_citations": [],
+      "planned_figures": [],
+      "planned_tables": [],
+      "writing_constraints": []
+    },
+    {
+      "file": "manuscript/sections/04_discussion.tex",
+      "goal": "Interpret mechanisms, compare with prior literature, and state explicit limitations.",
+      "required_ledger_ids": [],
+      "required_citations": [],
+      "planned_figures": [],
+      "planned_tables": [],
+      "writing_constraints": []
+    },
+    {
+      "file": "manuscript/sections/01_introduction.tex",
+      "goal": "Frame problem gap and contributions strictly matching Results.",
+      "required_ledger_ids": [],
+      "required_citations": [],
+      "planned_figures": [],
+      "planned_tables": [],
+      "writing_constraints": []
+    },
+    {
+      "file": "manuscript/sections/00_abstract.tex",
+      "goal": "Summarize objective, methods, headline and conditional/null findings with equal weight.",
+      "required_ledger_ids": [],
+      "required_citations": [],
+      "planned_figures": [],
+      "planned_tables": [],
+      "writing_constraints": []
+    },
+    {
+      "file": "manuscript/sections/05_conclusion.tex",
+      "goal": "State supported conclusions aligned with Abstract and Results.",
+      "required_ledger_ids": [],
+      "required_citations": [],
+      "planned_figures": [],
+      "planned_tables": [],
+      "writing_constraints": []
+    }
+  ],
+  "literature_search_directions": [],
+  "visual_artifacts": []
+}

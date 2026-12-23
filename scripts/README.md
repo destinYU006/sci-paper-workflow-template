@@ -13,4 +13,8 @@ python scripts/upgrade_template.py --target "C:\path\to\old-paper" --from-github
 python scripts/upgrade_template.py --target "C:\path\to\old-paper" --from-zip "C:\path\to\sci-paper-workflow-template.zip"
 ```
 
-通用审查脚本已内置在 `.agents/skills/numeric-audit/scripts/numeric_consistency.py` 和 `submission_qa.py`。
+通用审查与辅助脚本已内置在：
+- `.agents/skills/numeric-audit/scripts/numeric_consistency.py`（支持 `--strict-outline` 校验 `extracted/outline_plan.json`）与 `submission_qa.py`
+- `.agents/skills/reference-checking/scripts/verify_bib_api.py`（限流 Pass 2 API 校验、`--offline` 体检与候选发现）
+- `.agents/skills/red-team-reviewer/scripts/gate_regression_check.py`（跨轮次 `P1`–`P10` 零退步门禁 `KEEP` / `HALT_AND_REVERT`）
+- `benchmark/run_benchmark.py`（5 组隔离回归基准测试）

@@ -407,11 +407,179 @@ def resolve_figure_path(raw_name: str, tex_file: Path, manuscript_dir: Path) -> 
     return None
 
 
+def parse_ledger_ids(ledger_path: Path) -> set[str]:
+    if not ledger_path.exists():
+        return set()
+    content = ledger_path.read_text(encoding="utf-8", errors="replace")
+    return set(re.findall(r"\b(D-\d+)\b", content))
+
+
+def inspect_outline_plan(
+    root: Path,
+    bib_keys: set[str],
+    cited_by_file: dict[str, set[str]],
+    labels: set[str],
+    labels_by_file: dict[str, set[str]],
+    fig_targets_by_file: dict[str, set[str]],
+    ledger_ids: set[str],
+) -> dict[str, object]:
+    """Validate extracted/outline_plan.json coverage against manuscript, ledger, and bib."""
+    plan_path = root / "extracted" / "outline_plan.json"
+    if not plan_path.is_file():
+        return {
+            "status": "missing",
+            "parse_error": None,
+            "missing_ledger_ids": [],
+            "missing_bib_citations": [],
+            "uncited_plan_citations": [],
+            "missing_planned_figures": [],
+            "missing_planned_tables": [],
+            "visual_artifact_issues": [],
+            "total_issues": 0,
+        }
+
+    try:
+        data = json.loads(plan_path.read_text(encoding="utf-8", errors="replace"))
+        if not isinstance(data, dict):
+            raise ValueError("Top-level outline_plan.json must be a JSON object.")
+    except (json.JSONDecodeError, ValueError, OSError) as exc:
+        return {
+            "status": "parse_error",
+            "parse_error": str(exc),
+            "missing_ledger_ids": [],
+            "missing_bib_citations": [],
+            "uncited_plan_citations": [],
+            "missing_planned_figures": [],
+            "missing_planned_tables": [],
+            "visual_artifact_issues": [],
+            "total_issues": 1,
+        }
+
+    sections = data.get("sections") if isinstance(data.get("sections"), list) else []
+    visual_artifacts = data.get("visual_artifacts") if isinstance(data.get("visual_artifacts"), list) else []
+    status_raw = str(data.get("status", "template")).strip().lower()
+
+    has_plan_items = bool(visual_artifacts) or any(
+        isinstance(sec, dict)
+        and (
+            bool(sec.get("required_ledger_ids"))
+            or bool(sec.get("required_citations"))
+            or bool(sec.get("planned_figures"))
+            or bool(sec.get("planned_tables"))
+        )
+        for sec in sections
+    )
+
+    if status_raw == "template" and not has_plan_items:
+        return {
+            "status": "template",
+            "parse_error": None,
+            "missing_ledger_ids": [],
+            "missing_bib_citations": [],
+            "uncited_plan_citations": [],
+            "missing_planned_figures": [],
+            "missing_planned_tables": [],
+            "visual_artifact_issues": [],
+            "total_issues": 0,
+        }
+
+    missing_ledger_ids: list[dict[str, str]] = []
+    missing_bib_citations: list[dict[str, str]] = []
+    uncited_plan_citations: list[dict[str, str]] = []
+    missing_planned_figures: list[dict[str, str]] = []
+    missing_planned_tables: list[dict[str, str]] = []
+    visual_artifact_issues: list[dict[str, str]] = []
+
+    def _norm_rel(path_str: str) -> str:
+        return path_str.replace("\\", "/").lstrip("./")
+
+    for sec in sections:
+        if not isinstance(sec, dict):
+            continue
+        sec_file = _norm_rel(str(sec.get("file", "")).strip())
+        sec_cited = cited_by_file.get(sec_file, set())
+        sec_labels = labels_by_file.get(sec_file, set())
+        sec_figs = fig_targets_by_file.get(sec_file, set())
+
+        for did in sec.get("required_ledger_ids") or []:
+            did_s = str(did).strip()
+            if did_s and did_s not in ledger_ids:
+                missing_ledger_ids.append({"section": sec_file, "ledger_id": did_s})
+
+        for ckey in sec.get("required_citations") or []:
+            ckey_s = str(ckey).strip()
+            if not ckey_s:
+                continue
+            if ckey_s not in bib_keys:
+                missing_bib_citations.append({"section": sec_file, "key": ckey_s})
+            if ckey_s not in sec_cited:
+                uncited_plan_citations.append({"section": sec_file, "key": ckey_s})
+
+        for pfig in sec.get("planned_figures") or []:
+            pfig_s = str(pfig).strip()
+            if not pfig_s:
+                continue
+            pfig_norm = _norm_rel(pfig_s)
+            fig_stem = Path(pfig_norm).stem
+            matched = (
+                pfig_s in sec_labels
+                or pfig_s in labels
+                or pfig_norm in sec_figs
+                or any(_norm_rel(t) == pfig_norm or Path(_norm_rel(t)).stem == fig_stem for t in sec_figs)
+            )
+            if not matched:
+                missing_planned_figures.append({"section": sec_file, "target": pfig_s})
+
+        for ptab in sec.get("planned_tables") or []:
+            ptab_s = str(ptab).strip()
+            if not ptab_s:
+                continue
+            if ptab_s not in sec_labels and ptab_s not in labels:
+                missing_planned_tables.append({"section": sec_file, "label": ptab_s})
+
+    for art in visual_artifacts:
+        if not isinstance(art, dict):
+            continue
+        art_id = str(art.get("id", "unknown")).strip()
+        art_file = str(art.get("file", "")).strip()
+        art_label = str(art.get("label", "")).strip()
+        problems: list[str] = []
+        if art_file:
+            fpath = (root / _norm_rel(art_file)).resolve()
+            if not fpath.is_file():
+                problems.append(f"file missing: {art_file}")
+        if art_label and art_label not in labels:
+            problems.append(f"label missing from manuscript: {art_label}")
+        if problems:
+            visual_artifact_issues.append({"id": art_id, "detail": "; ".join(problems)})
+
+    total_issues = (
+        len(missing_ledger_ids)
+        + len(missing_bib_citations)
+        + len(uncited_plan_citations)
+        + len(missing_planned_figures)
+        + len(missing_planned_tables)
+        + len(visual_artifact_issues)
+    )
+    return {
+        "status": "active",
+        "parse_error": None,
+        "missing_ledger_ids": missing_ledger_ids,
+        "missing_bib_citations": missing_bib_citations,
+        "uncited_plan_citations": uncited_plan_citations,
+        "missing_planned_figures": missing_planned_figures,
+        "missing_planned_tables": missing_planned_tables,
+        "visual_artifact_issues": visual_artifact_issues,
+        "total_issues": total_issues,
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Enhanced audit for SCI manuscript & submission package consistency.")
     parser.add_argument("--root", default=".", help="Project root directory.")
     parser.add_argument("--json", dest="json_out", help="Optional path to write JSON report.")
     parser.add_argument("--strict-user-todos", action="store_true", help="Treat remaining TODO_USER markers as hard failures.")
+    parser.add_argument("--strict-outline", action="store_true", help="Treat active outline_plan.json coverage gaps as hard failures.")
     args = parser.parse_args()
 
     root = Path(args.root).resolve()
@@ -423,10 +591,14 @@ def main() -> int:
     tex_files = sorted(manuscript_dir.rglob("*.tex")) if manuscript_dir.exists() else []
     bib_keys = parse_bib_keys(bib_path)
     ledger_dec_strs, ledger_dec_vals, ledger_ints = parse_ledger_values(ledger_path)
+    ledger_ids = parse_ledger_ids(ledger_path)
 
     cited_keys: dict[str, list[str]] = {}
+    cited_by_file: dict[str, set[str]] = {}
     citation_contexts: list[dict[str, object]] = []
     labels: set[str] = set()
+    labels_by_file: dict[str, set[str]] = {}
+    fig_targets_by_file: dict[str, set[str]] = {}
     refs: list[tuple[str, int, str]] = []
     todos: list[dict[str, object]] = []
     ai_hits: list[dict[str, object]] = []
@@ -461,6 +633,7 @@ def main() -> int:
                     k = key.strip()
                     if k:
                         cited_keys.setdefault(k, []).append(rel)
+                        cited_by_file.setdefault(rel, set()).add(k)
                         citation_contexts.append({
                             "key": k,
                             "file": rel,
@@ -470,7 +643,9 @@ def main() -> int:
 
         # Labels & refs
         for match in re.finditer(r"\\label\{([^}]+)\}", clean):
-            labels.add(match.group(1).strip())
+            lbl = match.group(1).strip()
+            labels.add(lbl)
+            labels_by_file.setdefault(rel, set()).add(lbl)
         for line_no, line in enumerate(clean.splitlines(), start=1):
             for match in re.finditer(r"\\(?:eq|auto|c|C)?ref\{([^}]+)\}", line):
                 refs.append((rel, line_no, match.group(1).strip()))
@@ -498,6 +673,7 @@ def main() -> int:
         for line_no, line in enumerate(clean.splitlines(), start=1):
             for match in re.finditer(r"\\includegraphics\*?(?:\[[^\]]*\])?\{([^}]+)\}", line):
                 fig_name = match.group(1).strip()
+                fig_targets_by_file.setdefault(rel, set()).add(fig_name)
                 resolved = resolve_figure_path(fig_name, tf, manuscript_dir)
                 if resolved is None:
                     missing_figures.append({"file": rel, "line": line_no, "target": fig_name})
@@ -620,6 +796,16 @@ def main() -> int:
     )
     esm_issues = md_audit["esm_issues"]
 
+    outline_audit = inspect_outline_plan(
+        root,
+        bib_keys,
+        cited_by_file,
+        labels,
+        labels_by_file,
+        fig_targets_by_file,
+        ledger_ids,
+    )
+
     report = {
         "files_scanned": [tf.relative_to(root).as_posix() for tf in tex_files],
         "bib_keys_count": len(bib_keys),
@@ -630,6 +816,7 @@ def main() -> int:
         "bib_math_fields": bib_math_fields,
         "esm_issues": esm_issues,
         "submission_audit": md_audit,
+        "outline_plan_audit": outline_audit,
         "citation_contexts": citation_contexts,
         "broken_refs": broken_refs,
         "missing_figures": missing_figures,
@@ -686,6 +873,34 @@ def main() -> int:
             print(f"  - {item['file']}:{item['line']} -> {item['text']}")
     else:
         print("[OK] No TODO/TODO_EVIDENCE markers remaining.")
+
+    ol_status = outline_audit["status"]
+    if ol_status == "parse_error":
+        hard_failures += 1
+        print(f"[FAIL] extracted/outline_plan.json parse error: {outline_audit['parse_error']}")
+    elif ol_status == "active":
+        ol_total = int(outline_audit["total_issues"])
+        if ol_total == 0:
+            print("[OK] Active outline_plan.json coverage verified.")
+        else:
+            tag = "[FAIL]" if args.strict_outline else "[WARN]"
+            if args.strict_outline:
+                hard_failures += ol_total
+            print(f"{tag} outline_plan.json coverage gaps ({ol_total}):")
+            for item in outline_audit["missing_ledger_ids"]:
+                print(f"  - {item['section']}: missing ledger ID {item['ledger_id']}")
+            for item in outline_audit["missing_bib_citations"]:
+                print(f"  - {item['section']}: planned citation missing from references.bib: {item['key']}")
+            for item in outline_audit["uncited_plan_citations"]:
+                print(f"  - {item['section']}: planned citation not cited in target section: {item['key']}")
+            for item in outline_audit["missing_planned_figures"]:
+                print(f"  - {item['section']}: planned figure missing: {item['target']}")
+            for item in outline_audit["missing_planned_tables"]:
+                print(f"  - {item['section']}: planned table label missing: {item['label']}")
+            for item in outline_audit["visual_artifact_issues"]:
+                print(f"  - visual_artifact {item['id']}: {item['detail']}")
+    elif ol_status == "template":
+        print("[OK] outline_plan.json is in template mode (skipped).")
 
     if esm_issues:
         hard_failures += len(esm_issues)

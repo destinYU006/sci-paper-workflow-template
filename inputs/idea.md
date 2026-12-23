@@ -1,6 +1,7 @@
 # Paper Idea & Target Scope
 
 > Fill in as much as you know — even rough bullet points are enough. Anything blank will be flagged in `extracted/evidence_gaps.md`.
+> Prefer dropping messy solver logs, scraps, or unformatted notes first? Put them directly into `inputs/raw_notes/` and run Stage 0.5 (`source-extractor`) to triage them non-destructively.
 
 ## 1. Working Title (optional)
 - 

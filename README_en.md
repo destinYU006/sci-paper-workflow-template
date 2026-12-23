@@ -7,7 +7,7 @@
 <p>
   <a href="README.md"><img src="https://img.shields.io/badge/语言-切换为中文-1E293B?style=for-the-badge" alt="Switch to Chinese"></a>
   <a href="README_en.md"><img src="https://img.shields.io/badge/Language-English_(Current)-0072B2?style=for-the-badge" alt="English"></a>
-  <a href="https://github.com/destinYU006/sci-paper-workflow-template/releases/latest"><img src="https://img.shields.io/badge/Release-v1.8.0-009E73?style=for-the-badge" alt="Release v1.8.0"></a>
+  <a href="https://github.com/destinYU006/sci-paper-workflow-template/releases/latest"><img src="https://img.shields.io/badge/Release-v1.9.0-009E73?style=for-the-badge" alt="Release v1.9.0"></a>
   <a href="THIRD_PARTY_SKILLS.md"><img src="https://img.shields.io/badge/Agent_Skills-49_(10_Core_+_39_OSS)-D55E00?style=for-the-badge" alt="49 Skills"></a>
 </p>
 
@@ -92,13 +92,14 @@ It automatically catches:
 | :--- | :--- | :--- |
 | [GEMINI.md](GEMINI.md) | **Always-On Iron Laws** | Zero-hallucination, write–review separation, 10-point structural gate, full-package parity, anti-regression |
 | `.agents/skills/` | **49 Auto-Discovered Skills** | 10 core workflow/audit skills + 39 curated open-source skills (loaded on demand) |
-| `inputs/` | **User Raw Materials** | `idea.md` (scope/target journal), `data/` (CSV/Excel/solver logs), `literature/` (PDFs & `references.bib`) |
-| `extracted/` | **Auditable Fact Ledgers** | `data_ledger.md`, `lit_matrix.md`, `novelty_matrix.md`, `evidence_gaps.md` |
+| `inputs/` | **User Raw Materials** | `raw_notes/` (unconstrained scraps/solver logs), `idea.md` (scope/target journal), `data/` (CSV/Excel/solver logs), `literature/` (PDFs & `references.bib`) |
+| `extracted/` | **Auditable Fact Ledgers & Plan** | `data_ledger.md`, `lit_matrix.md`, `novelty_matrix.md`, `evidence_gaps.md`, `outline_plan.json` (machine-readable section/figure/citation contract) |
 | [logs/writing_log.md](logs/writing_log.md) | **Process Audit Trail** | Dated log of every extraction, drafting pass, AI schematic use, review, and revision |
 | `manuscript/` | **English SCI LaTeX Draft** | `main.tex`, `sections/` (`00_abstract`–`05_conclusion`), `figures/` |
 | `reviews/` | **Review & Anti-Regression Vault** | `review_round_N.md`, `response_round_N.md`, `submission_review.md`, `locked_decisions.md`, [CROSS_MODEL_PROMPT.md](reviews/CROSS_MODEL_PROMPT.md) |
 | `submission/` | **Stage 7 Journal & Package Prep** | `journal_shortlist.md`, `journal_guidelines.md`, [SUBMISSION_CHECKLIST.md](submission/SUBMISSION_CHECKLIST.md), 7 calibrated submission templates; runtime `backup_pre_format/` & `package/` |
 | `scripts/` | **Paper & Upgrade Scripts** | Custom GCI/NIH/GUM/UQ/stats scripts + built-in [upgrade_template.py](scripts/upgrade_template.py) |
+| `benchmark/` | **Template Regression Suite** | [run_benchmark.py](benchmark/run_benchmark.py) (5 isolated temp-dir checks verifying zero-hallucination catches, halt-and-revert gating, prompts, and lossless upgrades) |
 
 <details>
 <summary><b>Expand: 10 Core Built-In / Integrated Skills</b></summary>
@@ -106,14 +107,14 @@ It automatically catches:
 | Skill | Role |
 | :--- | :--- |
 | `sci-paper-pipeline` | End-to-end orchestrator (Stage 0–7E) |
-| `source-extractor` | Structured fact & gap extraction from `inputs/` into `extracted/` |
+| `source-extractor` | Stage 0.5 `inputs/raw_notes/` triage + structured fact/gap extraction and `outline_plan.json` scaffolding |
 | `cfd-uq-hemolysis` | Domain & statistical rigor (CFD, ASME V&V 20, GUM, UQ, ASTM F1841, ratio/DiD/multiplicity/nested CV) |
-| `red-team-reviewer` | Isolated 5-track manuscript audit + Stage 7E submission-package audit (`external-reviewer-playbook.md` P1–P10 + `build_review_bundle.py`) |
+| `red-team-reviewer` | Isolated 5-track manuscript audit + Stage 7E submission-package audit (`external-reviewer-playbook.md` P1–P10, `gate_regression_check.py` `KEEP`/`HALT_AND_REVERT`, `build_review_bundle.py`) |
 | `evidence-calibrated-writing` | Claim-evidence verb ladder, dimensional/physical checks, and restrained submission-package writing |
 | `academic-humanizer-gate` | De-AI prose polishing across `manuscript/` and `submission/package/*.md` while locking numbers, formulas, stars, and citations |
-| `numeric-audit` | Deterministic `numeric_consistency.py` & `submission_qa.py` gates |
+| `numeric-audit` | Deterministic `numeric_consistency.py` (incl. `--strict-outline` plan-coverage check) & `submission_qa.py` gates |
 | `manuscript-typesetting-qa` | Dual-track LaTeX (`.tex`/`.pdf`) & Word (`.docx` OMML + `WINWORD.EXE` COM PDF + page-by-page visual audit) |
-| `reference-checking` | Three-pass deterministic citation verification (`chimeric`, `preprint_superseded`, DBLP/CrossRef/OpenAlex/PubMed, rendered PDF check) |
+| `reference-checking` | Three-pass deterministic citation verification + `verify_bib_api.py` (rate-limited CrossRef/OpenAlex/Semantic Scholar/DBLP verifier, `--offline` hygiene, non-mutating discovery) |
 | `journal-submission-pack` | Stage 7 $0-APC SCI journal selection, live guideline verification, reformatting, and full-package QA |
 
 </details>
@@ -160,7 +161,7 @@ python .agents/skills/red-team-reviewer/scripts/build_review_bundle.py --root .
 | Use Case | Primary Skill | On-Demand Partner | Workflow & Hard Guardrails |
 | :--- | :--- | :--- | :--- |
 | **Quantitative Data Plots** | `scipilot-figure-skill` | `scientific-visualization` | `profile_data.py` EDA → claim-matched chart + alternatives → 18-pitfall interception → `.mplstyle` / Okabe-Ito palettes → `visual_qa.py` + `read_file` PNG check + grayscale preview + `check_figure.py --strict` |
-| **Flowcharts, V&V Frameworks, Mechanisms & Graphical Abstracts** | `scifig-scientific-figure` | `evidence-calibrated-writing` | `flowchart_and_framework_structuring.md` + `build_figure_prompt.py`; vector-first (TikZ/Mermaid/SVG), **zero AI-generated quantitative plots**, log any AI schematic draft in `logs/writing_log.md` |
+| **Flowcharts, V&V Frameworks, Mechanisms & Graphical Abstracts** | `scifig-scientific-figure` | `evidence-calibrated-writing` | `flowchart_and_framework_structuring.md` + `visual_critic_rubric.md` (max-3-round 6-dimension `C1`–`C6` VLM critic loop, halt-and-revert, vector escalation after 2 label failures) + `build_figure_prompt.py --revise-from/--critic-checklist`; **zero AI-generated quantitative plots** |
 | **Figure + Companion LaTeX Table** | `publication-chart-skill` | `manuscript-typesetting-qa` | `pubtab` / `booktabs` three-line tables & page-by-page PDF visual inspection |
 
 ---
@@ -183,11 +184,14 @@ All bundled directly under `.agents/skills/` with full upstream commits and lice
 
 ---
 
-## 🔁 Lossless Upgrade for Existing Projects
+## 🔁 Lossless Upgrade & Template Self-Test
 
-Use [scripts/upgrade_template.py](scripts/upgrade_template.py) to upgrade an older paper folder without touching `inputs/`, `extracted/`, `manuscript/`, `logs/`, custom scripts, or prior `review_round_*`/`response_round_*` files:
+Use [scripts/upgrade_template.py](scripts/upgrade_template.py) to upgrade an older paper folder without touching `inputs/`, `extracted/`, `manuscript/`, `logs/`, custom scripts, or prior `review_round_*`/`response_round_*` files (updates `benchmark/` and adds missing `extracted/outline_plan.json` / `inputs/raw_notes/README.md` safely):
 
 ```powershell
+# Run the 5-case isolated regression benchmark (never modifies repo files)
+python benchmark/run_benchmark.py
+
 # Online upgrade from GitHub (preview first with --dry-run)
 python scripts/upgrade_template.py --target "C:\path\to\old-paper" --from-github --dry-run
 python scripts/upgrade_template.py --target "C:\path\to\old-paper" --from-github

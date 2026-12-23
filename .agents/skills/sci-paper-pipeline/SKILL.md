@@ -19,6 +19,10 @@ Follow these stages in order. Do not skip gates. Log every stage in `logs/writin
 1. Verify `inputs/idea.md`, `inputs/data/`, and `inputs/literature/` (including `references.bib`).
 2. List any missing raw files or unclear target-journal constraints before proceeding.
 
+## Stage 0.5 — Unconstrained Raw Notes Triage (Optional, `source-extractor`)
+1. If messy notes, solver stdout logs, email scraps, or raw bullet dumps were dropped into `inputs/raw_notes/`, treat them as **read-only** raw inputs.
+2. Triage structured scope into `inputs/idea.md`, source-cited metrics into `extracted/data_ledger.md`, unknowns into `extracted/evidence_gaps.md`, and draft search queries into `extracted/outline_plan.json` (keeping `"status": "template"` until Stage 2).
+
 ## Stage 1 — Source Extraction (`source-extractor`)
 1. Activate `source-extractor` to inspect all user files under `inputs/data/` and `inputs/literature/`.
 2. Populate/update:
@@ -28,9 +32,9 @@ Follow these stages in order. Do not skip gates. Log every stage in `logs/writin
 3. Log completion in `logs/writing_log.md`.
 
 ## Stage 1.5 — Live Novelty & Missing-Competitor Check
-1. If web search is available, run targeted searches for the closest competing papers from the last 3 years (e.g., CFD + UQ + hemolysis / catheter blood pump).
+1. If web search is available, run targeted searches for the closest competing papers from the last 3 years (e.g., CFD + UQ + hemolysis / catheter blood pump). Optionally run `python .agents/skills/reference-checking/scripts/verify_bib_api.py --from-outline extracted/outline_plan.json --out-md extracted/candidate_refs.md --out-bib extracted/candidate_refs.bib` to perform rate-limited OpenAlex/Semantic Scholar discovery without mutating `inputs/literature/references.bib`.
 2. Populate `extracted/novelty_matrix.md` comparing overlap, clear differentiation, and risk level.
-3. Flag any must-cite competing paper missing from `inputs/literature/references.bib` inside `extracted/evidence_gaps.md` so the user can add it before drafting. Do NOT cite papers that were not verified and added to `references.bib`.
+3. Flag any must-cite competing paper missing from `inputs/literature/references.bib` inside `extracted/evidence_gaps.md` so the user can review and add it before drafting. Do NOT cite papers that were not verified and added to `references.bib`.
 
 ## Stage 2 — Claim-Evidence Outline & Stats/UQ Pre-Check
 1. Convert `inputs/idea.md` + `extracted/` into:
@@ -42,7 +46,8 @@ Follow these stages in order. Do not skip gates. Log every stage in `logs/writin
 4. **Figure & Table Artifact Planning**: Inside the Claim-Evidence matrix, plan every visual artifact before drafting prose:
    - For quantitative claims, run **`scipilot-figure-skill`** (`profile_data.py` + `chart_selection.md`) to select the right chart family vs a companion table (`publication-chart-skill`), actively intercepting plotting pitfalls (e.g., `n<10` mean bars, dual Y-axes, `jet`/rainbow maps) and locking uncertainty basis (`SD`/`SEM`/`95% CI`), `n`/`m`, and axis scales.
    - For method pipelines, V&V frameworks, or mechanism schematics, structure module topology and arrow semantics on demand via **`scifig-scientific-figure`** (zero synthetic data curves).
-5. Update `extracted/data_ledger.md` with verified computed metrics and log decisions in `logs/writing_log.md`.
+5. **Machine-Readable Outline Contract**: Populate `extracted/outline_plan.json` and switch `"status"` from `"template"` to `"active"`, binding each section to its `required_ledger_ids`, `required_citations`, `planned_figures`, `planned_tables`, and `visual_artifacts` so `numeric_consistency.py --strict-outline` can audit plan coverage programmatically.
+6. Update `extracted/data_ledger.md` with verified computed metrics and log decisions in `logs/writing_log.md`.
 
 ## Stage 3 — Logged Section Drafting (Evidence-First Order)
 1. Draft `manuscript/sections/` in this order so narrative never outruns evidence (apply **`evidence-calibrated-writing`** — evidence-strength accuracy always overrides aggressive brevity):
@@ -53,7 +58,7 @@ Follow these stages in order. Do not skip gates. Log every stage in `logs/writin
    5. `00_abstract.tex` and `05_conclusion.tex` (strictly consistent with Results)
 2. Keep every number bound to `extracted/data_ledger.md` and every `\cite{...}` key present in `inputs/literature/references.bib`.
 3. Insert `% TODO_EVIDENCE: ...` wherever evidence is missing instead of guessing.
-4. For every figure saved to `manuscript/figures/`, complete the closed-loop visual & file QA gate via **`scipilot-figure-skill`** (`visual_qa.py` layout/glyph audit + `read_file` multimodal PNG inspection + grayscale check + `check_figure.py --strict` for `>= 300 DPI`, vector/Type-42 fonts, zero JPEG data plots; optionally paired with **`scientific-visualization`** `.mplstyle`/palettes), and remove temporary `_preview.png` / `_grayscale.png` drafts afterward. Log any AI-generated conceptual schematic draft (`scifig-scientific-figure`) inside `logs/writing_log.md`.
+4. For every figure saved to `manuscript/figures/`, complete the closed-loop visual & file QA gate via **`scipilot-figure-skill`** (`visual_qa.py` layout/glyph audit + `read_file` multimodal PNG inspection + grayscale check + `check_figure.py --strict` for `>= 300 DPI`, vector/Type-42 fonts, zero JPEG data plots; optionally paired with **`scientific-visualization`** `.mplstyle`/palettes), and remove temporary `_preview.png` / `_grayscale.png` drafts afterward. For conceptual schematics/flowcharts (`scifig-scientific-figure`), complete the max-3-round 6-dimension VLM Visual Critic Loop (`references/visual_critic_rubric.md`, Route A fallback after 2 label/symbol failures) and log any AI-generated draft inside `logs/writing_log.md`.
 5. Record drafting choices, word counts, and open markers in `logs/writing_log.md`.
 
 ## Stage 4 — Independent Red-Team Audit (`red-team-reviewer`)
@@ -76,12 +81,12 @@ Follow these stages in order. Do not skip gates. Log every stage in `logs/writin
    - **Conflicts with a `LOCKED` decision** from an earlier round: **stop and present the conflict** (`Round X vs Round Y`) to the user before editing.
    - **Knowledge / Logic / Clarity Edit**: apply targeted edits (`edit_file`) to `manuscript/sections/` directly, preserving all prior `LOCKED` fixes.
 4. **Record & lock**: Document every item and exact file/line changed in `reviews/response_round_N.md`, and append newly settled scientific/structural/terminology rules to `reviews/locked_decisions.md`.
-5. **Anti-regression check & snapshot**: Run `python .agents/skills/numeric-audit/scripts/numeric_consistency.py`, inspect `git diff` against the pre-round snapshot to confirm zero unintended regressions of earlier fixes, and commit `"post-round-N"`.
-6. Re-run Stage 4 (fresh reviewer) until `Fatal = 0` and `Major = 0` (typically 2–3 rounds max).
+5. **Anti-regression check, halt-and-revert gate & snapshot**: Run `python .agents/skills/numeric-audit/scripts/numeric_consistency.py` (add `--strict-outline` to check `outline_plan.json` coverage), inspect `git diff` against the pre-round snapshot to confirm zero unintended regressions of earlier fixes, and commit `"post-round-N"`.
+6. Re-run Stage 4 (fresh reviewer) and then run `python .agents/skills/red-team-reviewer/scripts/gate_regression_check.py --root .` (`KEEP` vs `HALT_AND_REVERT` across `P1`–`P10`, `Fatal`/`Major`, and verdict). If `HALT_AND_REVERT` triggers (exit `2`), revert the regressing hunk(s) before proceeding. Repeat until `Fatal = 0` and `Major = 0` (typically 2–3 rounds max).
 
 ## Stage 6 — Humanization & Final Regression Gate (`academic-humanizer-gate` + `numeric-audit`)
 1. Activate `academic-humanizer-gate` to remove AI-tell phrasing and calibrate verb strength to evidence while leaving numbers, equations, and citation keys untouched.
-2. Run `python .agents/skills/numeric-audit/scripts/numeric_consistency.py`.
+2. Run `python .agents/skills/numeric-audit/scripts/numeric_consistency.py --strict-outline`.
 3. Review `git diff` (if Git is initialized) and verify LaTeX compilation (if `tectonic`/`pdflatex`/`latexmk` is installed).
 4. Append final summary and AI-disclosure reminder (for target SCI journal guidelines) to `logs/writing_log.md`.
 

@@ -7,7 +7,7 @@
 <p>
   <a href="README.md"><img src="https://img.shields.io/badge/语言-中文_(当前)-0072B2?style=for-the-badge" alt="中文"></a>
   <a href="README_en.md"><img src="https://img.shields.io/badge/Language-Switch_to_English-1E293B?style=for-the-badge" alt="English"></a>
-  <a href="https://github.com/destinYU006/sci-paper-workflow-template/releases/latest"><img src="https://img.shields.io/badge/Release-v1.8.0-009E73?style=for-the-badge" alt="Release v1.8.0"></a>
+  <a href="https://github.com/destinYU006/sci-paper-workflow-template/releases/latest"><img src="https://img.shields.io/badge/Release-v1.9.0-009E73?style=for-the-badge" alt="Release v1.9.0"></a>
   <a href="THIRD_PARTY_SKILLS.md"><img src="https://img.shields.io/badge/Agent_Skills-49_(10_Core_+_39_OSS)-D55E00?style=for-the-badge" alt="49 Skills"></a>
 </p>
 
@@ -92,13 +92,14 @@ python .agents/skills/numeric-audit/scripts/submission_qa.py --root . --highligh
 | :--- | :--- | :--- |
 | [GEMINI.md](GEMINI.md) | **项目常驻铁律** | 零编造、写审分离、10 点结构闸门、投稿全套件同级审校与防回退规则 |
 | `.agents/skills/` | **Antigravity 自动发现技能库（49 个）** | 10 个核心自建/整合技能 + 39 个第三方开源精选技能（按需加载，不撑爆上下文） |
-| `inputs/` | **原始材料投放区** | `idea.md`（想法/目标刊）、`data/`（CSV/Excel/求解器日志）、`literature/`（PDF 与 `references.bib`） |
-| `extracted/` | **可审计事实账本** | `data_ledger.md`、`lit_matrix.md`、`novelty_matrix.md`、`evidence_gaps.md` |
+| `inputs/` | **原始材料投放区** | `raw_notes/`（免整理杂乱笔记/日志入口）、`idea.md`（想法/目标刊）、`data/`（CSV/Excel/求解器日志）、`literature/`（PDF 与 `references.bib`） |
+| `extracted/` | **可审计事实账本与计划契约** | `data_ledger.md`、`lit_matrix.md`、`novelty_matrix.md`、`evidence_gaps.md`、`outline_plan.json`（机器可读章节/图表/引用契约） |
 | [logs/writing_log.md](logs/writing_log.md) | **全过程留痕日志** | 每一轮提取、撰稿、绘图 AI 工具使用、审核与修回的完整时间线 |
 | `manuscript/` | **英文 SCI LaTeX 文稿** | `main.tex`、`sections/`（`00_abstract`–`05_conclusion`）、`figures/` |
 | `reviews/` | **审稿与防回退档案** | `review_round_N.md`、`response_round_N.md`、`submission_review.md`、`locked_decisions.md`、[CROSS_MODEL_PROMPT.md](reviews/CROSS_MODEL_PROMPT.md) |
 | `submission/` | **Stage 7 选刊与全套投稿包** | `journal_shortlist.md`、`journal_guidelines.md`、[SUBMISSION_CHECKLIST.md](submission/SUBMISSION_CHECKLIST.md) 及 7 份已接入正文同级审校标准的投稿模板；运行时生成 `backup_pre_format/` 与 `package/` |
 | `scripts/` | **论文专属复算与模板升级脚本** | 存放 GCI / NIH / GUM / UQ / 统计脚本，内置 [upgrade_template.py](scripts/upgrade_template.py) |
+| `benchmark/` | **模板自身回归基准测试** | [run_benchmark.py](benchmark/run_benchmark.py)（5 组隔离临时目录回归用例，验证零编造、拦截能力、门禁回退、提示词与无损升级） |
 
 <details>
 <summary><b>展开查看 10 个核心自建 / 整合技能包说明</b></summary>
@@ -106,14 +107,14 @@ python .agents/skills/numeric-audit/scripts/submission_qa.py --root . --highligh
 | 技能名 | 职责定位 |
 | :--- | :--- |
 | `sci-paper-pipeline` | 全流程总控（Stage 0–7E），串联提取、规划、撰稿、隔离审稿、修回、定稿与投稿 |
-| `source-extractor` | 从 `inputs/data/` 与 `inputs/literature/` 结构化提取事实账本与缺口清单 |
+| `source-extractor` | 支持 `inputs/raw_notes/` 杂乱原始材料无损分拣（Stage 0.5），结构化提取 `extracted/` 账本、缺口清单与 `outline_plan.json` 脚手架 |
 | `cfd-uq-hemolysis` | CFD / ASME V&V 20 / GUM / UQ / ASTM F1841 导管泵溶血与统计识别领域红线 |
-| `red-team-reviewer` | 独立 5 轨红队审稿 + Stage 7E 全投稿包同级审计（含 `external-reviewer-playbook.md` 10 大攻击面、独立算术复核与 `build_review_bundle.py`） |
+| `red-team-reviewer` | 独立 5 轨红队审稿 + Stage 7E 全投稿包同级审计（含 `external-reviewer-playbook.md` 10 大攻击面、评分门禁 `gate_regression_check.py` `KEEP`/`HALT_AND_REVERT` 与 `build_review_bundle.py`） |
 | `evidence-calibrated-writing` | 结论强度阶梯、统计/量纲/`dispersion`/Poiseuille sanity check、一句一论断与投稿包克制写作规范 |
 | `academic-humanizer-gate` | 正文与全套投稿材料去 AI 味、清除推销套话并校准动词强度（保护数值、公式、星号与引用键） |
-| `numeric-audit` | 内置两大确定性门禁脚本：`numeric_consistency.py`（`.tex`/`.bib`/`ESM.md`/`submission/package/*.md`）与 `submission_qa.py`（全投稿包、Highlights 字符数、`.docx`/盲审版/`.bbl`/`.pdf`/`.zip` 终检） |
+| `numeric-audit` | 内置两大确定性门禁脚本：`numeric_consistency.py`（`.tex`/`.bib`/`ESM.md`/`submission/package/*.md` 及 `--strict-outline` 覆盖校验）与 `submission_qa.py`（全投稿包、Highlights 字符数、`.docx`/盲审版/`.bbl`/`.pdf`/`.zip` 终检） |
 | `manuscript-typesetting-qa` | Word（`.docx`）与 LaTeX（`.tex`/`.bib`/`.pdf`）双轨零瑕疵排版闭环（模板锁样式、OMML 原生公式、三线表、`WINWORD.EXE` COM / `pdflatex` 真机渲染与逐页视觉终审） |
-| `reference-checking` | 三遍式确定性文献审计（Pass 1 提取 → Pass 2 线上库核验/`chimeric`/`preprint_superseded`/DBLP → Pass 3 渲染 PDF 核验） |
+| `reference-checking` | 三遍式确定性文献审计 + `verify_bib_api.py`（限流 CrossRef/OpenAlex/Semantic Scholar/DBLP Pass 2 校验、`--offline` 体检与不改写 `.bib` 的候选发现） |
 | `journal-submission-pack` | Stage 7 免费（$0 APC）SCI 期刊推荐、官网指南核验、备份改格式、全套材料准备与同级审校 |
 
 </details>
@@ -162,7 +163,7 @@ python .agents/skills/red-team-reviewer/scripts/build_review_bundle.py --root .
 | 任务场景 | 主力 Skill | 协同 Skill（按需） | 核心能力与硬性护栏 |
 | :--- | :--- | :--- | :--- |
 | **定量数据选图、避坑与成图** | `scipilot-figure-skill` | `scientific-visualization` | `profile_data.py` 数据剖析 → 推荐图型 + 备选 → 主动拦截 18 类作图错误 → 期刊 `.mplstyle`/Okabe-Ito 色板 → `visual_qa.py` + 读图复核 + 灰度检查 + `check_figure.py --strict` |
-| **方法流程图 / 框架图 / 机理图 / 图文摘要** | `scifig-scientific-figure` | `evidence-calibrated-writing` | `flowchart_and_framework_structuring.md` 结构化拓扑 + `build_figure_prompt.py`；优先可编辑矢量（TikZ/Mermaid/SVG），**严禁 AI 生图绘制任何定量数据曲线/云图**，AI 草稿需记录至 `logs/writing_log.md` |
+| **方法流程图 / 框架图 / 机理图 / 图文摘要** | `scifig-scientific-figure` | `evidence-calibrated-writing` | `flowchart_and_framework_structuring.md` + `visual_critic_rubric.md`（最多 3 轮 6 维 `C1`–`C6` VLM 视觉 Critic 闭环 + `halt-and-revert` + 连续 2 次文字错误强制切回矢量）+ `build_figure_prompt.py --revise-from/--critic-checklist`；**严禁 AI 生图绘制任何定量数据曲线/云图** |
 | **主图 + 精确数值配套三线表** | `publication-chart-skill` | `manuscript-typesetting-qa` | `pubtab` / `booktabs` 出版级三线表、多面板组合与最终 PDF 逐页视觉核验 |
 
 <details>
@@ -195,11 +196,14 @@ python .agents/skills/red-team-reviewer/scripts/build_review_bundle.py --root .
 
 ---
 
-## 🔁 旧版本无损升级
+## 🔁 旧版本无损升级与模板自检
 
-已内置 [scripts/upgrade_template.py](scripts/upgrade_template.py)：仅更新 `.agents/skills/`、规则与模板，**自动备份旧引擎并严禁覆盖** `inputs/`、`extracted/`、`manuscript/`、`logs/`、自定义脚本与历史 `review_round_*` / `response_round_*`；若 `GEMINI.md` 或 `reviews/CROSS_MODEL_PROMPT.md` 在 Git 中有本地修改，会旁置生成 `.new.md` 提醒合并，绝不直接覆盖。
+已内置 [scripts/upgrade_template.py](scripts/upgrade_template.py)：仅更新 `.agents/skills/`、规则、`benchmark/` 与模板，**自动备份旧引擎并严禁覆盖** `inputs/`、`extracted/`、`manuscript/`、`logs/`、自定义脚本与历史 `review_round_*` / `response_round_*`；若 `GEMINI.md` 或 `reviews/CROSS_MODEL_PROMPT.md` 在 Git 中有本地修改，会旁置生成 `.new.md` 提醒合并，绝不直接覆盖。
 
 ```powershell
+# 运行模板自身 5 项回归基准测试（隔离临时目录，不修改项目）
+python benchmark/run_benchmark.py
+
 # 在线一键从 GitHub 升级旧论文项目（建议先加 --dry-run 预览）
 python scripts/upgrade_template.py --target "C:\path\to\old-paper" --from-github --dry-run
 python scripts/upgrade_template.py --target "C:\path\to\old-paper" --from-github
