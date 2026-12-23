@@ -39,6 +39,7 @@ DEFAULT_GITHUB_ZIP = (
 PROTECTED_CUSTOMIZABLE = ("GEMINI.md", "reviews/CROSS_MODEL_PROMPT.md")
 ALWAYS_UPDATE_FILES = (
     "README.md",
+    "README_en.md",
     "THIRD_PARTY_SKILLS.md",
     "reviews/REVIEW_TEMPLATE.md",
     "reviews/RESPONSE_TEMPLATE.md",

@@ -1,24 +1,28 @@
 <div align="center">
 
-# 🧬 SCI 论文全流程复用模板
-### CFD · 统计学 · 不确定度量化 (UQ) · 导管泵溶血 (Hemolysis)
+<img src="assets/hero_banner.svg" width="100%" alt="SCI Paper Workflow Template Animated Banner">
 
-**自带 Antigravity 规则与 49 个精选 Skills 的独立科研论文工程模板**
+<br/>
 
-[![Release](https://img.shields.io/badge/Release-v1.7.0-0072B2?style=for-the-badge)](https://github.com/destinYU006/sci-paper-workflow-template/releases/latest)
-[![Skills](https://img.shields.io/badge/Skills-49%20(10%20Core%20%2B%2039%20OSS)-009E73?style=for-the-badge)](THIRD_PARTY_SKILLS.md)
-[![Audit](https://img.shields.io/badge/Zero--Hallucination-Single%20Source%20of%20Truth-D55E00?style=for-the-badge)](GEMINI.md)
-[![Submission QA](https://img.shields.io/badge/Stage%207E-Full--Package%20Parity-56B4E9?style=for-the-badge)](submission/SUBMISSION_CHECKLIST.md)
+<p>
+  <a href="README.md"><img src="https://img.shields.io/badge/语言-中文_(当前)-0072B2?style=for-the-badge" alt="中文"></a>
+  <a href="README_en.md"><img src="https://img.shields.io/badge/Language-Switch_to_English-1E293B?style=for-the-badge" alt="English"></a>
+  <a href="https://github.com/destinYU006/sci-paper-workflow-template/releases/latest"><img src="https://img.shields.io/badge/Release-v1.8.0-009E73?style=for-the-badge" alt="Release v1.8.0"></a>
+  <a href="THIRD_PARTY_SKILLS.md"><img src="https://img.shields.io/badge/Agent_Skills-49_(10_Core_+_39_OSS)-D55E00?style=for-the-badge" alt="49 Skills"></a>
+</p>
 
-[核心铁律](#-核心工程铁律) · [闭环流程图](#-端到端闭环工作流stage-07e) · [目录结构](#-项目目录总览) · [分步执行指令](#-直接复制发给-antigravity-的每步指令) · [科研选图与流程图](#-科研选图成图与流程图协同矩阵) · [无损升级](#-旧版本无损升级)
+**面向科研工作者的可复用 SCI 论文全流程工程模板（CFD · 统计学 · UQ · 溶血）**  
+*从原始数据提取 → 证据优先撰稿 → 独立红队审稿 → 防回退修回 → 选图画图 → 免费选刊与全投稿包同级终审*
+
+[核心铁律](#-核心工程铁律) · [动态闭环流程](#-动态闭环工作流stage-07e) · [真实案例对比](#-生动案例普通-ai-vs-本模板闭环) · [目录结构](#-项目目录总览) · [直接复制指令](#-直接复制发给-antigravity-的每步指令) · [选图与流程图](#-科研选图成图与流程图协同矩阵) · [无损升级](#-旧版本无损升级)
 
 </div>
 
 ---
 
-以后每写一篇新论文，只需**复制整个文件夹并改名**，放入你的想法、原始数据和文献，即可按严格可审计的闭环流程完成：
+> 🌐 **语言切换 / Language**：**中文 (当前)** · [**English**](README_en.md)
 
-> **结构化提取 → 竞品查新 → 统计/UQ 复算 → 证据优先撰稿（留痕） → 独立红队审稿 → 防回退修回 → 去 AI 味定稿 → 跨模型盲区交叉审查 → 免费 SCI 期刊推荐与官网核验 → 全投稿包同级审校与双轨排版终检**
+以后每写一篇新论文，只需**复制整个文件夹并改名**，放入你的想法、原始数据和文献，即可按严格可审计的闭环流程完成：**提取 → 查新 → 统计/UQ 复算 → 撰稿（留痕） → 独立红队审稿 → 防回退修回 → 去 AI 味定稿 → 跨模型盲区交叉审查 → 免费 SCI 期刊推荐 → 全投稿包同级终审**。
 
 > [!IMPORTANT]
 > **四大常驻铁律（见 [GEMINI.md](GEMINI.md)）**：
@@ -29,19 +33,56 @@
 
 ---
 
-## 🔄 端到端闭环工作流（Stage 0–7E）
+## 🔄 动态闭环工作流（Stage 0–7E）
 
-```mermaid
-flowchart LR
-    S0["Stage 0–1.5<br/>材料清点与账本提取<br/>data_ledger / lit_matrix / novelty"] --> S2["Stage 2<br/>证据矩阵 · 统计/UQ 复算<br/>图表选型与避坑规划"]
-    S2 --> S3["Stage 3<br/>证据优先撰稿<br/>Methods→Results→Discussion→Intro/Abs"]
-    S3 --> S4["Stage 4<br/>独立隔离红队审稿<br/>10大攻击面 + 独立算术复核"]
-    S4 -->|"Fatal>0 或 Major>0"| S5["Stage 5<br/>Git 快照 + 防回退修回<br/>locked_decisions.md"]
-    S5 --> S4
-    S4 -->|"Fatal=0 & Major=0"| S6["Stage 6–6.5<br/>去 AI 味 + 回归校验<br/>跨模型完整审阅包二次审计"]
-    S6 --> S7A["Stage 7A–7B<br/>免费 SCI 期刊推荐<br/>硬停等选刊 + 官网核验指南"]
-    S7A --> S7C["Stage 7C–7E<br/>备份并改格式 · 双轨排版 QA<br/>全投稿包同级审校与独立红队终审"]
+<p align="center">
+  <img src="assets/workflow_pipeline.gif" width="94%" alt="SCI Paper Closed-Loop Workflow Animation">
+</p>
+
+---
+
+## 🎬 生动案例：普通 AI vs 本模板闭环
+
+### 案例 1：为什么普通 AI 写的摘要和 Cover Letter 容易被拒？
+
+<p align="center">
+  <img src="assets/before_after_demo.gif" width="94%" alt="Before and After AI Audit Demo Animation">
+</p>
+
+- ❌ **普通 AI 常见翻车现场**：顺口编出一个 `"99.2% accuracy"`、用 `"novel / proves / eliminates"` 过度吹嘘、把无真值对比下的离散度（`dispersion`）吹成 `"accuracy"`、在 Cover Letter 里只报利好而把正文里的条件性负向偏移（`-0.057`）藏起来。
+- ✅ **本模板如何拦截**：
+  1. `numeric_consistency.py` 立刻报错：`99.2%` 不在 `data_ledger.md` 中；
+  2. `evidence-calibrated-writing` 与 `locked_decisions.md` 强制将 `proves/eliminates` 降级为证据匹配的克制表达，保留 `-0.057` 负向偏移（`P3` 同等权重）；
+  3. `submission_qa.py` + 隔离的 `red-team-reviewer`（`reviews/submission_review.md`）确保 Cover Letter、Highlights（≤85 字符）与正文 **100% 一致**。
+
+---
+
+### 案例 2：科研画图“主动拦截”——`n=5` 小样本想画柱状图？
+
+你扔给 AI 一份只有每组 `n=5` 的溶血实验 CSV 说：“帮我画个均值柱状图加误差棒”。
+
+- ❌ **普通 AI 做法**：直接听话画出 3 根大柱子 + 误差棒，隐藏了数据分布与小样本风险，审稿人直接要求 `show individual data points`。
+- ✅ **本模板做法（`scipilot-figure-skill` 顾问流程）**：
+  1. 先运行 `profile_data.py`，自动检测出 `min_group_n = 5`；
+  2. 触发 **P1 避坑拦截**：*“n<10 的样本量画均值柱会掩盖分布，建议改用 **箱线图 / 点图 + stripplot 叠加每个真实数据点**，并搭配 Okabe-Ito 色盲安全色板。”*
+  3. 成图后自动走 `visual_qa.py`（检查缺字/裁切/刻度重叠）→ AI `read_file` 读图复核 → 灰度预览 → `check_figure.py --strict`（检查 `>=300 DPI` 与 Type-42 字体嵌入）。
+
+---
+
+### 案例 3：投稿前 5 分钟，自动抓出“致命低级错误”
+
+准备投稿时，最怕正文改了 3 轮，结果 `Title Page` 写错图表数、`Cover Letter` 用了旧标题、或者 `Highlights` 第 1 条超了 Elsevier 85 字符限制。运行一键门禁：
+
+```powershell
+python .agents/skills/numeric-audit/scripts/submission_qa.py --root . --highlights-max-chars 85 --strict-user-todos
 ```
+
+脚本会当场抓出：
+- `cover_letter.md` / `title_page.md` 标题与 `main.tex` 不一致；
+- `title_page.md` 写的 `Number of figures: 9` 与正文实际 `\begin{figure}` 数量不符；
+- `highlights.md` 第 1 条长达 `113 > 85` 字符；
+- 盲审副本中残留作者单位/邮箱关键词（`--forbid-terms`）；
+- `.docx` 导出时意外丢失星号（如 `LSA*` 变成 `LSA`）或把机构作者 `U.S. Food and Drug Administration` 拆错。
 
 ---
 
